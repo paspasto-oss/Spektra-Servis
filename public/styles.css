@@ -317,3 +317,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
  html[data-theme="dark"] .search-field input{background:transparent;border:0}
  html[data-theme="dark"] .search-field{background:#18212a}
 }
+
+/* ===== Logo Spektra Install: znak Si jedným ťahom ===== */
+.brand-mark{background:#c20000!important;color:#fff;font-size:0;font-style:normal;padding:0;overflow:hidden}
+.brand-mark .si-mark{width:100%;height:100%;display:block}
+.brand{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:800}
