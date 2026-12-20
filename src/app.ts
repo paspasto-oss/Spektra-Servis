@@ -27,11 +27,13 @@ import { embeddedApp, sppRevisionPage } from './modules/apps.js';
 import { companyByIco } from './lib/company-register.js';
 import { editorContent, deviceOptions, type Editor, type EditorType } from './modules/editors.js';
 import { demoData } from './demo.js';
+import { applyTheme, setThemeChoice, watchSystemTheme, type ThemeChoice } from './lib/theme.js';
 
 const routes: [string, string, string][] = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes','Cenové ponuky','euro'], ['revisions','Revízie','shield'], ['rs2','RS2 revízie','shield'], ['spp','SPP revízie','file'], ['doklad','Príjmový doklad','file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce','Zásoby','archive'],['files','Súbory / OneDrive','upload']];
 let data: Data = emptyData(), ready = false, busy = false, editor: Editor | null = null, dirty = false;
 let state: ViewState = { route: 'home', query: '', filter: '', customerTab: 'customers', selectedCustomer: '', date: today(), month: today().slice(0, 7), calendarMode: 'week', knowledgeTab: 'all', workspace: 'real' };
 const root = document.querySelector<HTMLElement>('#app')!;
+applyTheme(); watchSystemTheme();
 const dialog = document.querySelector<HTMLDialogElement>('#editor')!;
 const toastElement = document.querySelector<HTMLElement>('#toast')!;
 let googleBusy=false,googlePending=false;
@@ -256,6 +258,7 @@ async function act(action: string, el: HTMLElement): Promise<void> {
   }
 
   if (action === 'manual-delete' && state.workspace === 'real') return deleteManual(id);
+  if (action === 'set-theme') { setThemeChoice((el.dataset.themeChoice || 'auto') as ThemeChoice); for (const b of document.querySelectorAll<HTMLElement>('[data-action="set-theme"]')) { const on = b.dataset.themeChoice === el.dataset.themeChoice; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); } return; }
   if (action.startsWith('route-')) { if (dialog.open && !closeEditor()) return; nav(action.slice(6)); return; }
   if (action === 'new-customer') return openEditor('customer');
   if (action === 'new-device') return openEditor('device');

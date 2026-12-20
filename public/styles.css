@@ -289,3 +289,31 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
  .quick-action{min-height:40px;padding:6px 12px}
  .job-card .quick-actions{margin-left:-2px}
 }
+
+/* ===== 0.2 · Vzhľad: prepínač a ručné doladenie tmavého režimu =====
+   Väčšinu tmavých farieb odvodzuje tools/dark-theme.cjs do styles-dark.css (pri každom builde). */
+.theme-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.theme-switch>span{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.theme-switch button{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:650;padding:4px}
+.theme-switch button.active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media screen{
+ html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+ html[data-theme="dark"] .time-day{background:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,#26313b 35px,#26313b 36px,transparent 36px,transparent 71px,#33404c 71px,#33404c 72px)}
+ html[data-theme="dark"] .time-day.is-today{background-color:#1d2a36}
+ html[data-theme="dark"] .time-head b{color:var(--ink)}
+ html[data-theme="dark"] :is(input,select,textarea){background:#18212a;color:var(--ink);border-color:#3d4852}
+ html[data-theme="dark"] ::placeholder{color:#8392a1}
+ html[data-theme="dark"] dialog{background:var(--paper);color:var(--ink)}
+ html[data-theme="dark"] dialog::backdrop{background:#000a}
+ html[data-theme="dark"] .chip.active,html[data-theme="dark"] .theme-switch button.active{background:#e6edf3;border-color:#e6edf3;color:#173247}
+ html[data-theme="dark"] .chip.active b{background:#17324722;color:#173247}
+ html[data-theme="dark"] .brand{color:#e6edf3}
+ html[data-theme="dark"] .module-frame{background:var(--bg)}
+ html[data-theme="dark"] img{opacity:.92}
+ /* Červený text a ikony sú na tmavom pozadí svetlejšie, aby boli čitateľné; červené tlačidlá ostávajú. */
+ html[data-theme="dark"] :is(.eyebrow,legend,.job-group:first-of-type .job-group-title,.danger-text,.text-link:hover,.agenda-choice .choice-icon){color:#ff6b6b}
+ html[data-theme="dark"] .streamlined-shell .agenda-button.selected,html[data-theme="dark"] .streamlined-shell .agenda-button.selected>.icon,html[data-theme="dark"] .quick-action .icon{color:#ff6b6b}
+ html[data-theme="dark"] .streamlined-shell .agenda-button.selected{box-shadow:inset 0 3px 0 #ff6b6b}
+ html[data-theme="dark"] .search-field input{background:transparent;border:0}
+ html[data-theme="dark"] .search-field{background:#18212a}
+}

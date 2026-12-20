@@ -53,7 +53,7 @@ export const APPS={quotes:'https://cenov-ponuky.vercel.app/mobile-v4/app.html',r
 export function openIntegration(target: keyof typeof APPS, operation: 'catalog'|'prefill', payload?: unknown, frame?: HTMLIFrameElement): Promise<unknown> {
  const nonce=crypto.randomUUID(), url=new URL(APPS[target]);url.searchParams.set('spektraBridge',nonce);
  let peer:Window|null;
- if(frame){url.searchParams.set('spektra','1');frame.src=url.href;peer=frame.contentWindow;}
+ if(frame){url.searchParams.set('spektra','1');url.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');frame.src=url.href;peer=frame.contentWindow;}
  else peer=window.open(url.href,'spektra-'+nonce,'popup=false');
  if(!peer) return Promise.reject(Error(frame?'Aplikáciu sa nepodarilo otvoriť.':'Povoľte otvorenie nového okna pre prepojenie aplikácií.'));
  const closed=():boolean=>frame?!frame.isConnected:peer!.closed;

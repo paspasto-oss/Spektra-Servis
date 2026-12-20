@@ -1,4 +1,5 @@
 import {button,e,icon} from '../ui.js';
+import {themeChoice,THEME_LABELS,type ThemeChoice} from '../lib/theme.js';
 export const MAIN_AGENDAS=[['jobs','Zákazky','Priebeh práce a dokumenty','jobs'],['calendar','Kalendár','Termíny a výjazdy','calendar'],['quotes','Cenové ponuky','Ponuky a kalkulácie','euro'],['revisions','Revízie','RS2 a SPP správy','shield'],['customers','Adresár','Zákazníci a zariadenia','customers']] as const;
 /** Routes that belong to a main agenda, so the agenda stays highlighted inside its sub-pages. */
 const AGENDA_OF:Record<string,string>={home:'calendar',rs2:'revisions',spp:'revisions'};
@@ -8,7 +9,11 @@ export function mainNavigation(route:string):string {
  return `<nav class="agenda-nav" aria-label="Hlavné agendy">${MAIN_AGENDAS.map(([id,label,hint,symbol])=>`<button type="button" data-action="route-${id}" title="${e(hint)}" class="agenda-button ${(AGENDA_OF[route]||route)===id?'selected':''}" ${(AGENDA_OF[route]||route)===id?'aria-current="page"':''}>${icon(symbol)}<span><strong>${label}</strong><em class="nav-short" aria-hidden="true">${SHORT_LABELS[id]||label}</em><small>${hint}</small></span></button>`).join('')}</nav>`;
 }
 export function moreNavigation():string {
- return `<details class="more-navigation"><summary aria-label="Ďalšie možnosti">${icon('menu')}<span class="more-label">Viac</span></summary><nav aria-label="Ďalšie možnosti">${button('Príjmový doklad','route-doklad','file')}${button('Zásoby','route-commerce','archive')}${button('Knižnica znalostí','route-knowledge','knowledge')}${button('Súbory / OneDrive','route-files','upload')}${button('Synchronizácia a zálohy','route-settings','settings')}${button('Inštalovať aplikáciu','install','download')}</nav></details>`;
+ return `<details class="more-navigation"><summary aria-label="Ďalšie možnosti">${icon('menu')}<span class="more-label">Viac</span></summary><nav aria-label="Ďalšie možnosti">${button('Príjmový doklad','route-doklad','file')}${button('Zásoby','route-commerce','archive')}${button('Knižnica znalostí','route-knowledge','knowledge')}${button('Súbory / OneDrive','route-files','upload')}${button('Synchronizácia a zálohy','route-settings','settings')}${button('Inštalovať aplikáciu','install','download')}${themeSwitch()}</nav></details>`;
+}
+/** Prepínač vzhľadu; platí pre Spektru aj vložené agendy. */
+export function themeSwitch(current:ThemeChoice=themeChoice()):string {
+ return `<div class="theme-switch" role="group" aria-label="Vzhľad aplikácie"><span>Vzhľad</span>${(['light','dark','auto'] as const).map(v=>`<button type="button" data-action="set-theme" data-theme-choice="${v}" aria-pressed="${v===current}" class="${v===current?'active':''}">${e(THEME_LABELS[v])}</button>`).join('')}</div>`;
 }
 export function revisionPage():string {
  const choice=(route:string,symbol:string,title:string,text:string)=>`<button type="button" class="agenda-choice" data-action="route-${route}"><span class="choice-icon">${icon(symbol)}</span><span><strong>${title}</strong><small>${text}</small></span>${icon('right','choice-arrow')}</button>`;
