@@ -160,3 +160,22 @@ test('A new report reuses the customer address as inspection place until manuall
  assert.equal(h.field('inspectionPlace').value,'Ulica 12, Rajec');
  change(h,'inspectionPlace','Iný objekt');change(h,'city','Žilina');assert.equal(h.field('inspectionPlace').value,'Iný objekt');
 });
+
+test('Pipe segments compute length and volume and the standard test follows the volume',()=>{
+ const h=start();change(h,'mop','2');change(h,'operatingPressure','2');
+ change(h,'pipeType1','cu22');change(h,'pipeLength1','18');change(h,'pipeType2','cu15');change(h,'pipeLength2','4');
+ assert.equal(h.field('pipeLength').value,'22');assert.equal(h.field('volume').value,'6.2');
+ assert.match(h.field('dimensions').value,/Cu 22 × 1 – 18 m; Cu 15 × 1 – 4 m/);
+ assert.equal(h.field('strengthMinutes').value,'15');
+ change(h,'pipeType3','steel50');change(h,'pipeLength3','25');
+ assert.equal(h.field('volume').value,'61.5');assert.equal(h.field('strengthMinutes').value,'30');assert.equal(h.field('strengthStart').value,'5');
+ change(h,'dimensions','Vlastný opis');change(h,'pipeLength3','26');assert.equal(h.field('dimensions').value,'Vlastný opis');
+});
+
+test('Recommended next inspection and test follow appendix 10 for the group and end of month',()=>{
+ const h=start();change(h,'inspectionDate','2026-12-20');change(h,'group','Bg, Bh');
+ assert.equal(h.field('nextInspection').value,'2027-12-31');assert.equal(h.field('nextTest').value,'2029-12-31');
+ change(h,'group','Bg');assert.equal(h.field('nextInspection').value,'2029-12-31');assert.equal(h.field('nextTest').value,'2032-12-31');
+ change(h,'nextTest','2031-06-30');change(h,'group','Bh');assert.equal(h.field('nextTest').value,'2031-06-30','manual term is kept');
+ assert.equal(h.field('gasAdmissionEnabled').checked,true);
+});
