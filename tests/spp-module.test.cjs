@@ -53,6 +53,7 @@ test('SPP database combines status and accent-insensitive search and orders by d
  assert.equal(select(rows,'nenajdene','all','updated').length,0);
  assert.equal(select(rows,'','all','date')[0].id,'c');
  assert.equal(select(rows,'','all','number')[0].id,'b');
+ assert.equal(select(rows,'jz','issued','updated')[0].id,'b','initials');
  assert.equal(rows[0].id,'a');
 });
 

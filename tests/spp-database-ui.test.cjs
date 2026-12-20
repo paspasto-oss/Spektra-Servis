@@ -187,3 +187,25 @@ test('Saved PDF is named after the customer and the report number',()=>{
  assert.equal(pdfName({customerName:'Firma s.r.o. / Rajec',reportNo:'RS-2026-8'}),'Firma s.r.o. Rajec-RS-2026-8');
  assert.match(script,/printWithName\(\)/);
 });
+
+test('Customer search finds contacts and earlier revisions by name, initials or address and carries the equipment',()=>{
+ const h=screen(),old={id:'old',reportNo:'RS-2025-0003',inspectionDate:'2025-05-10',state:'issued',updatedAt:'2025-05-10T10:00:00Z',customerName:'Ján Novák',address:'Hlavná 12, Rajec',
+  payload:JSON.stringify({customerName:'Ján Novák',street:'Hlavná 12',city:'Rajec',phone:'0900111222',group:'Bg, Bh',mop:'2',operatingPressure:'2',pipeType1:'cu22',pipeLength1:'18',scope:'Domový plynovod Novák',strengthStart:'4.5',conclusion:'X',defectStatus:'none'})};
+ h.deliver({type:'spp-state',customers:[{id:'c2',name:'Peter Malý',address:'Lipová 3, Žilina',phone:'0900333444'}],reports:[old],settings:{}});h.el('new').onclick();
+ change(h,'customerName','jn');assert.match(h.el('customer-suggestions').innerHTML,/Ján Novák/);assert.match(h.el('customer-suggestions').innerHTML,/RS-2025-0003/);
+ change(h,'customerName','');change(h,'street','lipov');assert.match(h.el('address-suggestions').innerHTML,/Peter Malý/);
+ change(h,'street','');change(h,'customerName','hlavna');
+ h.el('customer-suggestions').onclick({target:{closest:()=>({dataset:{place:'0'}})}});
+ assert.equal(h.field('customerName').value,'Ján Novák');assert.equal(h.field('phone').value,'0900111222');assert.equal(h.field('scope').value,'Domový plynovod Novák');
+ assert.equal(h.field('volume').value,'5.7');assert.match(h.field('previousReport').value,/RS-2025-0003/);
+ assert.equal(h.field('strengthStart').value,'5','readings are never carried');assert.notEqual(h.field('reportNo').value,'RS-2025-0003');
+ assert.ok(h.field('nextInspection').value);
+});
+
+test('Archive starts a new periodic revision from a saved report',()=>{
+ const h=screen(),old={id:'old',reportNo:'RS-2025-0003',inspectionDate:'2025-05-10',state:'issued',updatedAt:'2025-05-10T10:00:00Z',customerName:'Ján Novák',address:'Hlavná 12, Rajec',payload:JSON.stringify({customerName:'Ján Novák',street:'Hlavná 12',city:'Rajec',scope:'Domový plynovod Novák',defectStatus:'found'})};
+ h.deliver({type:'spp-state',customers:[],reports:[old],settings:{}});
+ assert.match(h.el('archive-list').innerHTML,/data-repeat="old"/);
+ h.el('archive-list').onclick({target:{closest:()=>({dataset:{repeat:'old'}})}});
+ assert.equal(h.field('reportTemplate').value,'operational');assert.equal(h.field('scope').value,'Domový plynovod Novák');assert.equal(h.field('previousFix').value,'');assert.match(h.field('previousReport').value,/RS-2025-0003 zo dňa/);
+});
