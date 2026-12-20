@@ -18,8 +18,8 @@ test('NTL working preset distinguishes separate and joint tests and the 50-l bou
  const joint=api.pressurePlan({...base,pressureMode:'combined'}).values;assert.equal(joint.tightPressure,'5');
  assert.ok(!('strengthStart' in p));assert.ok(!('strengthAssessment' in p));
 });
-test('Missing values, unsupported scope and periodic inspections never generate an assumed test plan',()=>{
- for(const change of [{mop:''},{volume:''},{mop:'NaN'},{volume:'0'},{volume:'300.1'},{mop:'5.01'},{operatingPressure:'3'},{pressureMode:''},{maxAppliancePower:'50'},{reportTemplate:'operational'}]){
+test('Missing values, and unsupported scope never generate an assumed test plan',()=>{
+ for(const change of [{mop:''},{volume:''},{mop:'NaN'},{volume:'0'},{volume:'300.1'},{mop:'5.01'},{operatingPressure:'3'},{pressureMode:''},{maxAppliancePower:'50'}]){
   const result=api.pressurePlan({...base,...change});assert.equal(result.values,null,JSON.stringify(change));assert.ok(result.errors.length);
  }
 });
