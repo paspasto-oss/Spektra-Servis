@@ -5,9 +5,9 @@ const vm=require('node:vm');
 const {emptyData,validateData}=require('../.build/domain.js');
 const {mergeData}=require('../.build/lib/sync-merge.js');
 
-test('SPP HTML contains legally structured form, controlled pressure test and optional fourth A4 page',()=>{
+test('SPP HTML contains legally structured form, controlled pressure test and optional gas admission record',()=>{
  const html=fs.readFileSync('public/spp-app.html','utf8');
- for(const value of ['SOPAS','Meranie na zákazke','Kontrola','Databáza','reportTemplate','Východisková','Po rekonštrukcii / oprave','Prevádzková / opakovaná','employerAuthorization','deviceId','technicalParameters','procedureArticle','strengthGaugeResolution','tightGaugeResolution','strengthDrop','tightDrop','tech-sign','customer-sign','@media print','submissionDate','spp-save','§ 16 ods. 2','STN EN 1775:2008','TPP 704 01-R1:2026','Strana ${n} / ${pages}','footer(1)','footer(3)'])assert.ok(html.includes(value),value);
+ for(const value of ['SOPAS','Meranie na zákazke','Kontrola','Databáza','reportTemplate','Východisková','Po rekonštrukcii / oprave','Prevádzková / opakovaná','employerAuthorization','deviceId','technicalParameters','procedureArticle','strengthGaugeResolution','tightGaugeResolution','strengthDrop','tightDrop','tech-sign','customer-sign','@media print','submissionDate','spp-save','§ 16 ods. 2','STN EN 1775:2008','TPP 704 01-R1:2026','counter(page)','counter(pages)','break-after:page','doc-brand'])assert.ok(html.includes(value),value);
  assert.ok(!html.includes('Milan Rajčan'));
  for(const value of ["pressurePreset:'ntl'","settlingMinutes:'15'","pressureBasisConfirmed:false"])assert.ok(html.includes(value),value);
  for(const value of ["strengthPressure:'600'","strengthMinutes:'180'","tightPressure:'6'","tightMinutes:'180'"])assert.ok(!html.includes(value),value);

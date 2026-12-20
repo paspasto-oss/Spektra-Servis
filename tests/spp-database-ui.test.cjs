@@ -150,7 +150,7 @@ test('Explicit Cu d22 example creates a separate marked draft with illustrative 
  assert.equal(reopened.field('state').disabled,true);
  reopened.el('print').onclick();
  assert.equal(reopened.printed.length,1);
- assert.equal((reopened.printed[0].match(/VZOR – MODELOVÉ ÚDAJE – NEJDE O VYKONANÚ REVÍZIU/g)||[]).length,4);
+ assert.equal((reopened.printed[0].match(/VZOR – MODELOVÉ ÚDAJE – NEJDE O VYKONANÚ REVÍZIU/g)||[]).length,3);
  assert.match(reopened.printed[0],/TPP 2026/);
 });
 
