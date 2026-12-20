@@ -322,3 +322,22 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
 .brand-mark{background:#c20000!important;color:#fff;font-size:0;font-style:normal;padding:0;overflow:hidden}
 .brand-mark .si-mark{width:100%;height:100%;display:block}
 .brand{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:800}
+
+/* ===== Nová zákazka: rýchle zadanie ===== */
+.picker-with-new{position:relative}
+.picker-with-new .picker-new{position:absolute;top:-6px;right:0;min-height:34px;padding:4px 10px;font-size:13px}
+.chip-group{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chip-group legend{width:100%;padding:0;margin-bottom:8px;font-size:13px;font-weight:650;color:var(--muted)}
+.chip-radio{position:relative;display:inline-flex}
+.chip-radio input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip-radio span{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border:1px solid #dce1e7;border-radius:999px;background:#fff;color:#283748;font-size:14px;font-weight:650}
+.chip-radio input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip-radio input:focus-visible+span{outline:3px solid #f68e98;outline-offset:2px}
+.when-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.when-quick .chip{min-height:42px}
+.when-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#job-when-label{margin:-4px 0 14px;font-size:13px;font-weight:600;color:var(--ink)}
+@media screen{
+ html[data-theme="dark"] .chip-radio span{background:#18212a;border-color:#3d4852;color:#e6edf3}
+ html[data-theme="dark"] .chip-radio input:checked+span{background:#e6edf3;border-color:#e6edf3;color:#173247}
+}

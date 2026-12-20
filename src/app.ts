@@ -25,7 +25,7 @@ import { knowledgePage } from './modules/knowledge.js';
 import { settingsPage } from './modules/settings.js';
 import { embeddedApp, sppRevisionPage } from './modules/apps.js';
 import { companyByIco } from './lib/company-register.js';
-import { editorContent, deviceOptions, type Editor, type EditorType } from './modules/editors.js';
+import { editorContent, deviceOptions, whenLabel, type Editor, type EditorType } from './modules/editors.js';
 import { demoData } from './demo.js';
 import { applyTheme, setThemeChoice, watchSystemTheme, type ThemeChoice } from './lib/theme.js';
 
@@ -116,7 +116,7 @@ async function saveEditor(form: HTMLFormElement): Promise<void> {
     next.devices = old ? next.devices.map(x => x.id === old.id ? row : x) : [...next.devices, row];
   }
   if (editor.type === 'job') {
-    const old = data.jobs.find(x => x.id === editor!.id), start = s('start') ? toUtc(s('start')) : '';
+    const old = data.jobs.find(x => x.id === editor!.id), start = f.has('startDate') ? (s('startDate') ? toUtc(s('startDate') + 'T' + (s('startTime') || '08:00')) : '') : s('start') ? toUtc(s('start')) : '';
     let customerId = s('customerId');
     if(!customerId)throw Error('Vyberte zákazníka zo zhôd pod poľom alebo vytvorte nový kontakt.');
     if (customerId === '__new__') {
@@ -126,7 +126,7 @@ async function saveEditor(form: HTMLFormElement): Promise<void> {
       if(duplicate){customerId=duplicate.id;Object.assign(duplicate,{name:customer.name||duplicate.name,company:customer.company||duplicate.company,phone:customer.phone||duplicate.phone,email:customer.email||duplicate.email,address:customer.address||duplicate.address,updatedAt:now,archived:false});}
       else{next.customers.push(customer);customerId=customer.id;}
     }
-    const row: Job = { ...(old || common), updatedAt: now, number: old?.number || nextNumber(data, today().slice(0, 4)), customerId, deviceId: s('customerId') === '__new__' ? '' : s('deviceId'), title: s('title'), kind: s('kind') as Job['kind'], status: s('status') as Job['status'], start, duration: Number(s('duration')), address: s('address') || (s('customerId') === '__new__' ? s('newCustomerAddress') : ''), issue: s('issue'), resolution: s('resolution'), result: s('result') as Job['result'], payment: s('payment') as Job['payment'], amount: s('amount') === '' ? null : Number(s('amount')), version: (old?.version ?? -1) + 1 };
+    const row: Job = { ...(old || common), updatedAt: now, number: old?.number || nextNumber(data, today().slice(0, 4)), customerId, deviceId: s('customerId') === '__new__' ? '' : s('deviceId'), title: s('title'), kind: (s('kind') || 'servis') as Job['kind'], status: (s('status') === 'auto' ? (start ? 'planned' : 'new') : s('status')) as Job['status'], start, duration: Number(s('duration')), address: s('address') || (s('customerId') === '__new__' ? s('newCustomerAddress') : ''), issue: s('issue'), resolution: f.has('resolution') ? s('resolution') : old?.resolution || '', result: (s('result') || old?.result || 'pending') as Job['result'], payment: (s('payment') || old?.payment || 'unpaid') as Job['payment'], amount: !f.has('amount') ? (old?.amount ?? null) : s('amount') === '' ? null : Number(s('amount')), version: (old?.version ?? -1) + 1 };
     row.customerNotifications=f.get('customerNotifications')==='on';
     if(row.customerNotifications&&!next.customers.find(c=>c.id===row.customerId)?.email)throw Error('Pre pozvánku a pripomienku doplňte e-mail zákazníka.');
     if(editor.googleEventId)row.googleEvent={calendarId:googleSyncState().calendarId,eventId:editor.googleEventId};
@@ -258,6 +258,16 @@ async function act(action: string, el: HTMLElement): Promise<void> {
   }
 
   if (action === 'manual-delete' && state.workspace === 'real') return deleteManual(id);
+  if (action === 'job-when') {
+    const date = dialog.querySelector<HTMLInputElement>('[name=startDate]'), time = dialog.querySelector<HTMLInputElement>('[name=startTime]');
+    if (date && time) {
+      const when = el.dataset.when;
+      if (when === 'none') { date.value = ''; time.value = ''; }
+      else { const base = new Date(today() + 'T12:00:00Z'); if (when === 'tomorrow') base.setUTCDate(base.getUTCDate() + 1); date.value = base.toISOString().slice(0, 10); if (!time.value) time.value = '08:00'; }
+      updateWhenLabel(); dirty = true; (when === 'none' ? date : time).focus();
+    }
+    return;
+  }
   if (action === 'set-theme') { setThemeChoice((el.dataset.themeChoice || 'auto') as ThemeChoice); for (const b of document.querySelectorAll<HTMLElement>('[data-action="set-theme"]')) { const on = b.dataset.themeChoice === el.dataset.themeChoice; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); } return; }
   if (action.startsWith('route-')) { if (dialog.open && !closeEditor()) return; nav(action.slice(6)); return; }
   if (action === 'new-customer') return openEditor('customer');
@@ -334,7 +344,14 @@ dialog.addEventListener('input', () => { dirty = true; });
 dialog.addEventListener('change', () => { dirty = true; });
 document.addEventListener('invalid', event => { const details = (event.target as HTMLElement).closest('details'); if (details) details.open = true; }, true);
 document.addEventListener('submit', event => { if ((event.target as HTMLElement).id === 'manual-form') { event.preventDefault(); if (state.workspace === 'real') void uploadManual(event.target as HTMLFormElement).then(()=>enqueueManuals()).catch(fail); return; } if ((event.target as HTMLElement).id === 'entity-form') { event.preventDefault(); void saveEditor(event.target as HTMLFormElement).catch(fail); } });
+function updateWhenLabel(): void {
+  const label = dialog.querySelector<HTMLElement>('#job-when-label');
+  if (label) label.textContent = whenLabel(dialog.querySelector<HTMLInputElement>('[name=startDate]')?.value || '', dialog.querySelector<HTMLInputElement>('[name=startTime]')?.value || '');
+}
 document.addEventListener('input', event => {
+  const minutes = event.target as HTMLElement;
+  if (minutes instanceof HTMLInputElement && minutes.name === 'duration') for (const chip of dialog.querySelectorAll<HTMLInputElement>('[name=durationPreset]')) chip.checked = chip.value === minutes.value;
+  if (minutes instanceof HTMLInputElement && (minutes.name === 'startDate' || minutes.name === 'startTime')) updateWhenLabel();
   const el = event.target as HTMLInputElement;
   if (el.id === 'page-search') { const pos = el.selectionStart; state.query = el.value; render(); const replacement = document.querySelector<HTMLInputElement>('#page-search'); replacement?.focus(); if (replacement && pos !== null) { try { replacement.setSelectionRange(pos, pos); } catch { /* input type support */ } } }
   if(el.id==='contact-name-search'){
@@ -366,6 +383,8 @@ document.addEventListener('change', event => {
   if(el.id==='google-server-calendar'&&el.value){void (async()=>{if(!cloudState.enabled)throw Error('Najskôr zapnite synchronizáciu pracovného priestoru.');await googleAction('select',{calendarId:el.value});render();await googleTick(true);message('Hlavný Google kalendár je pripojený.');})().catch(fail);}
   if (el.id === 'manual-filter') manualFilter(el.value);
   if (el.id === 'job-filter' || el.id === 'customer-filter') { state.filter = el.value; render(); }
+  if (el.matches('[name=durationPreset]')) { const minutes = dialog.querySelector<HTMLInputElement>('[name=duration]'); if (minutes) minutes.value = el.value; }
+  if (el.matches('[name=startDate],[name=startTime]')) updateWhenLabel();
   if (el.id === 'job-customer') {
     const fields = dialog.querySelector<HTMLFieldSetElement>('#job-new-customer');
     if (fields) { fields.hidden = el.value !== '__new__'; fields.disabled = fields.hidden; }

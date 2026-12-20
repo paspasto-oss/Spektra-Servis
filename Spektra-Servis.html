@@ -323,6 +323,25 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
 .brand-mark{background:#c20000!important;color:#fff;font-size:0;font-style:normal;padding:0;overflow:hidden}
 .brand-mark .si-mark{width:100%;height:100%;display:block}
 .brand{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:800}
+
+/* ===== Nová zákazka: rýchle zadanie ===== */
+.picker-with-new{position:relative}
+.picker-with-new .picker-new{position:absolute;top:-6px;right:0;min-height:34px;padding:4px 10px;font-size:13px}
+.chip-group{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chip-group legend{width:100%;padding:0;margin-bottom:8px;font-size:13px;font-weight:650;color:var(--muted)}
+.chip-radio{position:relative;display:inline-flex}
+.chip-radio input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip-radio span{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border:1px solid #dce1e7;border-radius:999px;background:#fff;color:#283748;font-size:14px;font-weight:650}
+.chip-radio input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip-radio input:focus-visible+span{outline:3px solid #f68e98;outline-offset:2px}
+.when-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.when-quick .chip{min-height:42px}
+.when-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#job-when-label{margin:-4px 0 14px;font-size:13px;font-weight:600;color:var(--ink)}
+@media screen{
+ html[data-theme="dark"] .chip-radio span{background:#18212a;border-color:#3d4852;color:#e6edf3}
+ html[data-theme="dark"] .chip-radio input:checked+span{background:#e6edf3;border-color:#e6edf3;color:#173247}
+}
 </style><style>/* Vygenerované nástrojom tools/dark-theme.cjs – neupravujte ručne. */
 @media screen{
 html[data-theme="dark"]{color-scheme:dark}
@@ -442,6 +461,7 @@ html[data-theme="dark"]{--bg:#1c2225;--paper:#212a33;--ink:#cadae6;--muted:#b3ba
 :where(html[data-theme="dark"]) .quick-action{border:1px solid #42484f;background:#212a33;color:#cbd3dd}
 :where(html[data-theme="dark"]) .quick-action:hover{background:#2f1c1c;border-color:#553f3f}
 :where(html[data-theme="dark"]) .agenda-choice:hover{border-color:#584141}
+:where(html[data-theme="dark"]) .chip-radio span{border:1px solid #42484f;background:#212a33;color:#cbd3dd}
 }
 </style><script data-spektra-theme>/* Vzhľad pred vykreslením, bez bieleho záblesku. */try{var t=localStorage.getItem("spektra-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script></head><body><a class="skip-link" href="#main-content">Preskočiť na obsah</a><div id="app"><main class="fatal"><h1>Spektra Servis</h1><p>Otváram váš pracovný priestor…</p></main></div><dialog id="editor" aria-labelledby="editor-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><div id="update-notice" class="update-notice" hidden></div><noscript>Na spustenie aplikácie je potrebný JavaScript. Údaje sa neodosielajú do cloudu.</noscript><script>(function(){'use strict';const modules={"app.js":function(require,module,exports){
 "use strict";
@@ -615,7 +635,7 @@ async function saveEditor(form) {
         next.devices = old ? next.devices.map(x => x.id === old.id ? row : x) : [...next.devices, row];
     }
     if (editor.type === 'job') {
-        const old = data.jobs.find(x => x.id === editor.id), start = s('start') ? (0, calendar_js_1.toUtc)(s('start')) : '';
+        const old = data.jobs.find(x => x.id === editor.id), start = f.has('startDate') ? (s('startDate') ? (0, calendar_js_1.toUtc)(s('startDate') + 'T' + (s('startTime') || '08:00')) : '') : s('start') ? (0, calendar_js_1.toUtc)(s('start')) : '';
         let customerId = s('customerId');
         if (!customerId)
             throw Error('Vyberte zákazníka zo zhôd pod poľom alebo vytvorte nový kontakt.');
@@ -633,7 +653,7 @@ async function saveEditor(form) {
                 customerId = customer.id;
             }
         }
-        const row = { ...(old || common), updatedAt: now, number: old?.number || (0, domain_js_1.nextNumber)(data, (0, calendar_js_1.today)().slice(0, 4)), customerId, deviceId: s('customerId') === '__new__' ? '' : s('deviceId'), title: s('title'), kind: s('kind'), status: s('status'), start, duration: Number(s('duration')), address: s('address') || (s('customerId') === '__new__' ? s('newCustomerAddress') : ''), issue: s('issue'), resolution: s('resolution'), result: s('result'), payment: s('payment'), amount: s('amount') === '' ? null : Number(s('amount')), version: (old?.version ?? -1) + 1 };
+        const row = { ...(old || common), updatedAt: now, number: old?.number || (0, domain_js_1.nextNumber)(data, (0, calendar_js_1.today)().slice(0, 4)), customerId, deviceId: s('customerId') === '__new__' ? '' : s('deviceId'), title: s('title'), kind: (s('kind') || 'servis'), status: (s('status') === 'auto' ? (start ? 'planned' : 'new') : s('status')), start, duration: Number(s('duration')), address: s('address') || (s('customerId') === '__new__' ? s('newCustomerAddress') : ''), issue: s('issue'), resolution: f.has('resolution') ? s('resolution') : old?.resolution || '', result: (s('result') || old?.result || 'pending'), payment: (s('payment') || old?.payment || 'unpaid'), amount: !f.has('amount') ? (old?.amount ?? null) : s('amount') === '' ? null : Number(s('amount')), version: (old?.version ?? -1) + 1 };
         row.customerNotifications = f.get('customerNotifications') === 'on';
         if (row.customerNotifications && !next.customers.find(c => c.id === row.customerId)?.email)
             throw Error('Pre pozvánku a pripomienku doplňte e-mail zákazníka.');
@@ -945,6 +965,28 @@ async function act(action, el) {
     }
     if (action === 'manual-delete' && state.workspace === 'real')
         return (0, manuals_js_1.deleteManual)(id);
+    if (action === 'job-when') {
+        const date = dialog.querySelector('[name=startDate]'), time = dialog.querySelector('[name=startTime]');
+        if (date && time) {
+            const when = el.dataset.when;
+            if (when === 'none') {
+                date.value = '';
+                time.value = '';
+            }
+            else {
+                const base = new Date((0, calendar_js_1.today)() + 'T12:00:00Z');
+                if (when === 'tomorrow')
+                    base.setUTCDate(base.getUTCDate() + 1);
+                date.value = base.toISOString().slice(0, 10);
+                if (!time.value)
+                    time.value = '08:00';
+            }
+            updateWhenLabel();
+            dirty = true;
+            (when === 'none' ? date : time).focus();
+        }
+        return;
+    }
     if (action === 'set-theme') {
         (0, theme_js_1.setThemeChoice)((el.dataset.themeChoice || 'auto'));
         for (const b of document.querySelectorAll('[data-action="set-theme"]')) {
@@ -1142,7 +1184,18 @@ document.addEventListener('submit', event => { if (event.target.id === 'manual-f
     event.preventDefault();
     void saveEditor(event.target).catch(fail);
 } });
+function updateWhenLabel() {
+    const label = dialog.querySelector('#job-when-label');
+    if (label)
+        label.textContent = (0, editors_js_1.whenLabel)(dialog.querySelector('[name=startDate]')?.value || '', dialog.querySelector('[name=startTime]')?.value || '');
+}
 document.addEventListener('input', event => {
+    const minutes = event.target;
+    if (minutes instanceof HTMLInputElement && minutes.name === 'duration')
+        for (const chip of dialog.querySelectorAll('[name=durationPreset]'))
+            chip.checked = chip.value === minutes.value;
+    if (minutes instanceof HTMLInputElement && (minutes.name === 'startDate' || minutes.name === 'startTime'))
+        updateWhenLabel();
     const el = event.target;
     if (el.id === 'page-search') {
         const pos = el.selectionStart;
@@ -1228,6 +1281,13 @@ document.addEventListener('change', event => {
         state.filter = el.value;
         render();
     }
+    if (el.matches('[name=durationPreset]')) {
+        const minutes = dialog.querySelector('[name=duration]');
+        if (minutes)
+            minutes.value = el.value;
+    }
+    if (el.matches('[name=startDate],[name=startTime]'))
+        updateWhenLabel();
     if (el.id === 'job-customer') {
         const fields = dialog.querySelector('#job-new-customer');
         if (fields) {
@@ -3727,6 +3787,7 @@ function dashboard(data, state) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deviceOptions = deviceOptions;
+exports.whenLabel = whenLabel;
 exports.editorContent = editorContent;
 const google_sync_js_1 = require("../lib/google-sync.js");
 const domain_js_1 = require("../domain.js");
@@ -3735,6 +3796,16 @@ const calendar_js_1 = require("../lib/calendar.js");
 const ui_js_1 = require("../ui.js");
 function deviceOptions(data, customerId, selected = '') {
     return [['', 'Bez konkrétneho zariadenia'], ...data.devices.filter(d => d.customerId === customerId && (!d.archived || d.id === selected)).map(d => [d.id, (0, domain_js_1.deviceName)(d)])].map(([id, label]) => `<option value="${(0, ui_js_1.e)(id)}" ${id === selected ? 'selected' : ''}>${(0, ui_js_1.e)(label)}</option>`).join('');
+}
+/** „nedeľa 20. decembra o 9:00“ – kontrola dátumu bez ohľadu na formát poľa v prehliadači. */
+function whenLabel(date, time) {
+    if (!date)
+        return 'Bez termínu – zákazka zostane v zozname na naplánovanie.';
+    const day = new Date(date + 'T12:00:00');
+    if (Number.isNaN(day.getTime()))
+        return '';
+    const text = new Intl.DateTimeFormat('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' }).format(day);
+    return text.charAt(0).toUpperCase() + text.slice(1) + (time ? ' o ' + time.replace(/^0/, '') : ' – doplňte čas');
 }
 function editorContent(editor, data) {
     let content = '', title = '', tools = '';
@@ -3761,7 +3832,14 @@ function editorContent(editor, data) {
         const j = data.jobs.find(x => x.id === editor.id), cId = j?.customerId || editor.customerId || '', deviceId = j?.deviceId || editor.deviceId || '';
         const customer = data.customers.find(c => c.id === cId), device = data.devices.find(d => d.id === deviceId);
         title = j ? j.number + ' · detail zákazky' : 'Nová zákazka';
-        content = `<p class="form-intro">Vyplňte zákazníka a zadanie. Termín môžete doplniť neskôr.</p><fieldset class="job-section"><legend>1. Zákazník a zariadenie</legend>${customerPicker(cId, 'job-customer', true)}${(0, ui_js_1.button)('Nový kontakt', 'job-new-contact', 'plus', 'btn secondary', 'aria-controls="job-new-customer" aria-expanded="false"')}<fieldset id="job-new-customer" hidden disabled><legend>Nový zákazník</legend><div class="form-grid">${(0, ui_js_1.field)('Meno a priezvisko *', 'newCustomerName', '', 'text', 'required autocomplete="off"')}${(0, ui_js_1.field)('Firma', 'newCustomerCompany')}${(0, ui_js_1.field)('Telefón', 'newCustomerPhone', '', 'tel')}${(0, ui_js_1.field)('E-mail', 'newCustomerEmail', '', 'email')}</div><div id="job-contact-suggestions" class="customer-suggestions" hidden></div>${(0, ui_js_1.field)('Adresa zákazníka', 'newCustomerAddress')}<p class="tiny muted">Po 3 znakoch sa zobrazia kontakty z adresára. Zhodný kontakt sa druhýkrát neuloží.</p></fieldset><label class="field"><span>Zariadenie</span><select name="deviceId" id="job-device">${deviceOptions(data, cId, deviceId)}</select></label>${(0, ui_js_1.field)('Adresa výjazdu', 'address', j?.address || editor.googleAddress || device?.location || customer?.address || '')}</fieldset><fieldset class="job-section"><legend>2. Zadanie zákazky</legend>${(0, ui_js_1.field)('Názov zákazky *', 'title', j?.title || editor.googleTitle || (device ? 'Servis — ' + (0, domain_js_1.deviceName)(device) : ''), 'text', 'required')}${(0, ui_js_1.area)('Zadanie / prejav poruchy', 'issue', j?.issue)}<div class="form-grid">${(0, ui_js_1.select)('Druh práce', 'kind', j?.kind || 'servis', Object.entries(domain_js_1.KINDS))}${(0, ui_js_1.select)('Stav zákazky', 'status', j?.status || (editor.day || editor.googleStart ? 'planned' : 'new'), Object.entries(domain_js_1.STATUSES))}</div></fieldset><fieldset class="job-section"><legend>3. Termín výjazdu</legend><p class="tiny muted">Bez termínu zostane zákazka v zozname na naplánovanie.</p><div class="form-grid">${(0, ui_js_1.field)('Začiatok výjazdu', 'start', j?.start ? (0, calendar_js_1.localDate)(j.start) : editor.googleStart ? (0, calendar_js_1.localDate)(editor.googleStart) : editor.day ? editor.day + 'T' + (editor.time || '09:00') : '', 'datetime-local', '', 'Časové pásmo Europe/Bratislava.')}${(0, ui_js_1.field)('Trvanie v minútach *', 'duration', String(j?.duration || editor.googleDuration || 60), 'number', 'required min="5" max="1440" step="1"')}</div><label class="google-check"><input type="checkbox" name="customerNotifications" ${j?.customerNotifications ? 'checked' : ''}> Poslať zákazníkovi pozvánku mesiac pred servisom a e-mailovú pripomienku 3 dni pred termínom</label><p class="tiny muted">Vyžaduje e-mail zákazníka, pripojený Google kalendár a povolené odosielanie cez Gmail. Ak je termín bližšie, pozvánka odíde pri najbližšej synchronizácii.</p>${j && (0, google_sync_js_1.googleLink)(j.id) ? `<div class="google-reply">${(0, ui_js_1.e)((0, google_sync_js_1.customerReply)(j.id, customer?.email || ''))}${(0, google_sync_js_1.googleLink)(j.id)?.last_error ? '<p class="google-message-warning">' + (0, ui_js_1.e)((0, google_sync_js_1.googleLink)(j.id).last_error) + '</p>' : ''}${(0, google_sync_js_1.googleLink)(j.id)?.notice ? '<p>' + (0, ui_js_1.e)((0, google_sync_js_1.googleLink)(j.id).notice) + '</p>' : ''}</div>` : ''}</fieldset><details class="job-completion" ${j ? 'open' : ''}><summary>4. Dokončenie servisu a úhrada</summary><div class="completion-body">${(0, ui_js_1.area)('Vykonaný zásah / riešenie', 'resolution', j?.resolution)}<div class="form-grid">${(0, ui_js_1.select)('Technický výsledok', 'result', j?.result || 'pending', [['pending', 'Kontrola nedokončená'], ['ok', 'Vyhovuje (potvrdil technik)'], ['fail', 'Nevyhovuje (potvrdil technik)']])}${(0, ui_js_1.select)('Úhrada', 'payment', j?.payment || 'unpaid', [['unpaid', 'Neuhradené'], ['paid', 'Uhradené (ručné potvrdenie)']])}${(0, ui_js_1.field)('Dohodnutá konečná suma (€)', 'amount', j?.amount === null || j?.amount === undefined ? '' : String(j.amount), 'number', 'min="0" max="1000000" step="0.01"')}</div><div class="inline-note">Dokončenie zákazky nemení technický výsledok ani úhradu. Táto karta nie je revízna správa.</div></div></details>`;
+        const startValue = j?.start ? (0, calendar_js_1.localDate)(j.start) : editor.googleStart ? (0, calendar_js_1.localDate)(editor.googleStart) : editor.day ? editor.day + 'T' + (editor.time || '09:00') : '';
+        const [startDate = '', startTime = ''] = startValue ? startValue.split('T') : [];
+        const duration = j?.duration || editor.googleDuration || 60;
+        const chipRadio = (name, value, label, checked) => `<label class="chip-radio"><input type="radio" name="${name}" value="${(0, ui_js_1.e)(value)}" ${checked ? 'checked' : ''}><span>${(0, ui_js_1.e)(label)}</span></label>`;
+        const kindValue = j?.kind || 'servis';
+        const kindChips = `<fieldset class="chip-group"><legend>Druh práce</legend>${Object.entries(domain_js_1.KINDS).map(([value, label]) => chipRadio('kind', value, label, value === kindValue)).join('')}</fieldset>`;
+        const durationChips = `<fieldset class="chip-group"><legend>Trvanie</legend>${[[30, '30 min'], [60, '1 h'], [120, '2 h'], [240, '4 h'], [480, 'Celý deň']].map(([value, label]) => chipRadio('durationPreset', String(value), label, value === duration)).join('')}</fieldset>`;
+        content = `<fieldset class="job-section"><legend>1. Zákazník a zariadenie</legend><div class="picker-with-new">${customerPicker(cId, 'job-customer', true)}${(0, ui_js_1.button)('Nový', 'job-new-contact', 'plus', 'btn ghost picker-new', 'aria-controls="job-new-customer" aria-expanded="false" aria-label="Nový zákazník"')}</div><fieldset id="job-new-customer" hidden disabled><legend>Nový zákazník</legend><div class="form-grid">${(0, ui_js_1.field)('Meno a priezvisko *', 'newCustomerName', '', 'text', 'required autocomplete="off"')}${(0, ui_js_1.field)('Firma', 'newCustomerCompany')}${(0, ui_js_1.field)('Telefón', 'newCustomerPhone', '', 'tel')}${(0, ui_js_1.field)('E-mail', 'newCustomerEmail', '', 'email')}</div><div id="job-contact-suggestions" class="customer-suggestions" hidden></div>${(0, ui_js_1.field)('Adresa zákazníka', 'newCustomerAddress')}<p class="tiny muted">Po 3 znakoch sa zobrazia kontakty z adresára. Zhodný kontakt sa druhýkrát neuloží.</p></fieldset><label class="field"><span>Zariadenie</span><select name="deviceId" id="job-device">${deviceOptions(data, cId, deviceId)}</select></label>${(0, ui_js_1.field)('Adresa výjazdu', 'address', j?.address || editor.googleAddress || device?.location || customer?.address || '')}</fieldset><fieldset class="job-section"><legend>2. Zadanie zákazky</legend>${kindChips}${(0, ui_js_1.field)('Názov zákazky *', 'title', j?.title || editor.googleTitle || (device ? 'Servis — ' + (0, domain_js_1.deviceName)(device) : ''), 'text', 'required')}${(0, ui_js_1.area)('Zadanie / prejav poruchy', 'issue', j?.issue)}${j ? (0, ui_js_1.select)('Stav zákazky', 'status', j.status, Object.entries(domain_js_1.STATUSES)) : '<input type="hidden" name="status" value="auto">'}</fieldset><fieldset class="job-section"><legend>3. Termín výjazdu</legend><div class="when-quick" role="group" aria-label="Rýchly výber dňa"><button type="button" class="chip" data-action="job-when" data-when="today">Dnes</button><button type="button" class="chip" data-action="job-when" data-when="tomorrow">Zajtra</button><button type="button" class="chip" data-action="job-when" data-when="none">Bez termínu</button></div><div class="form-grid when-grid">${(0, ui_js_1.field)('Dátum', 'startDate', startDate, 'date')}${(0, ui_js_1.field)('Čas', 'startTime', startTime, 'time', 'step="900"')}</div><p class="tiny muted" id="job-when-label" aria-live="polite">${(0, ui_js_1.e)(whenLabel(startDate, startTime))}</p>${durationChips}${(0, ui_js_1.field)('Iné trvanie v minútach', 'duration', String(duration), 'number', 'required min="5" max="1440" step="5" inputmode="numeric"')}<label class="google-check"><input type="checkbox" name="customerNotifications" ${j?.customerNotifications ? 'checked' : ''}> E-mailová pozvánka a pripomienka zákazníkovi</label><p class="tiny muted">Mesiac a 3 dni pred termínom. Vyžaduje e-mail zákazníka a pripojený Google kalendár.</p>${j && (0, google_sync_js_1.googleLink)(j.id) ? `<div class="google-reply">${(0, ui_js_1.e)((0, google_sync_js_1.customerReply)(j.id, customer?.email || ''))}${(0, google_sync_js_1.googleLink)(j.id)?.last_error ? '<p class="google-message-warning">' + (0, ui_js_1.e)((0, google_sync_js_1.googleLink)(j.id).last_error) + '</p>' : ''}${(0, google_sync_js_1.googleLink)(j.id)?.notice ? '<p>' + (0, ui_js_1.e)((0, google_sync_js_1.googleLink)(j.id).notice) + '</p>' : ''}</div>` : ''}</fieldset>${j ? `<details class="job-completion" open><summary>4. Dokončenie servisu a úhrada</summary><div class="completion-body">${(0, ui_js_1.area)('Vykonaný zásah / riešenie', 'resolution', j?.resolution)}<div class="form-grid">${(0, ui_js_1.select)('Technický výsledok', 'result', j?.result || 'pending', [['pending', 'Kontrola nedokončená'], ['ok', 'Vyhovuje (potvrdil technik)'], ['fail', 'Nevyhovuje (potvrdil technik)']])}${(0, ui_js_1.select)('Úhrada', 'payment', j?.payment || 'unpaid', [['unpaid', 'Neuhradené'], ['paid', 'Uhradené (ručné potvrdenie)']])}${(0, ui_js_1.field)('Dohodnutá konečná suma (€)', 'amount', j?.amount === null || j?.amount === undefined ? '' : String(j.amount), 'number', 'min="0" max="1000000" step="0.01"')}</div><div class="inline-note">Dokončenie zákazky nemení technický výsledok ani úhradu. Táto karta nie je revízna správa.</div></div></details>` : ''}`;
         if (j)
             tools = `${(0, ui_js_1.button)('PDF a fotografie', 'job-files', '', 'btn secondary', `data-id="${(0, ui_js_1.e)(j.id)}"`)}${(0, ui_js_1.button)('Kalkulácia servisu', 'cost-job', '', 'btn primary', `data-id="${(0, ui_js_1.e)(j.id)}"`)}${(0, ui_js_1.button)('Cenová ponuka', 'job-quotes', '', 'btn secondary', `data-id="${(0, ui_js_1.e)(j.id)}"`)}${(0, ui_js_1.button)('Správa RS2', 'job-rs2', '', 'btn secondary', `data-id="${(0, ui_js_1.e)(j.id)}"`)}${j.costing?.length ? '<div>' + (0, commerce_js_1.costSummary)(j.costing) + '</div>' : ''}${j.start ? (0, ui_js_1.button)((0, google_sync_js_1.googleLink)(j.id) ? 'Obnoviť Google prepojenie' : 'Preniesť termín do Google', 'google-server-job', 'calendar', 'btn primary', `data-id="${(0, ui_js_1.e)(j.id)}"`) + (0, ui_js_1.button)('Otvoriť v Google', 'google-open-job', 'calendar', 'btn secondary', `data-id="${(0, ui_js_1.e)(j.id)}"`) + (0, ui_js_1.button)('Export .ics', 'ics-job', 'download', 'btn ghost', `data-id="${(0, ui_js_1.e)(j.id)}"`) : ''}${(0, ui_js_1.button)('Uložiť do knižnice znalostí', 'tip-from-job', 'knowledge', 'btn ghost', `data-id="${(0, ui_js_1.e)(j.id)}"`)}<p class="tiny muted">Pri zapnutom prepojení sa uložené termíny prenášajú automaticky. Existujúcu Google udalosť môžete pripojiť cez jej detail v kalendári.</p>`;
     }
