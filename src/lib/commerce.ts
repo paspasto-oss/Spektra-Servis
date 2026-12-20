@@ -45,18 +45,25 @@ export function totals(lines: CostLine[]): {net:number;vat:number;gross:number;c
  const cost=(costs+50000n)/100000n,known=lines.every(l=>l.cost!==null);
  return {net:Number(net)/100,vat:Number(vat)/100,gross:Number(net+vat)/100,cost:known?Number(cost)/100:null,profit:known?Number(net-cost)/100:null};
 }
-export const APPS={quotes:'https://cenov-ponuky.vercel.app/mobile-v4/app.html',rs2:'https://rs-2-peach.vercel.app/'};
-export function openIntegration(target: keyof typeof APPS, operation: 'catalog'|'prefill', payload?: unknown): Promise<unknown> {
+export const APPS={quotes:'https://cenov-ponuky.vercel.app/mobile-v4/app.html',rs2:'https://rs-2-peach.vercel.app/',doklad:'https://prijmovy-listok.vercel.app/'};
+/**
+ * Explicit, one-use handoff to Cenové ponuky / RS2. With a frame the application opens inside
+ * Spektra (same screen, same menu); without one it opens in a new window as before.
+ */
+export function openIntegration(target: keyof typeof APPS, operation: 'catalog'|'prefill', payload?: unknown, frame?: HTMLIFrameElement): Promise<unknown> {
  const nonce=crypto.randomUUID(), url=new URL(APPS[target]);url.searchParams.set('spektraBridge',nonce);
- const popup=window.open(url.href,'spektra-'+nonce,'popup=false');
- if(!popup) return Promise.reject(Error('Povoľte otvorenie nového okna pre prepojenie aplikácií.'));
+ let peer:Window|null;
+ if(frame){url.searchParams.set('spektra','1');url.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');frame.src=url.href;peer=frame.contentWindow;}
+ else peer=window.open(url.href,'spektra-'+nonce,'popup=false');
+ if(!peer) return Promise.reject(Error(frame?'Aplikáciu sa nepodarilo otvoriť.':'Povoľte otvorenie nového okna pre prepojenie aplikácií.'));
+ const closed=():boolean=>frame?!frame.isConnected:peer!.closed;
  return new Promise((resolve,reject)=>{
   let sent=false;
   const cleanup=()=>{clearTimeout(timeout);clearInterval(poll);window.removeEventListener('message',receive);};
   const timeout=setTimeout(()=>{cleanup();reject(Error('Prepojenie vypršalo. Prihláste sa v otvorenej aplikácii a skúste prenos znova.'));},300000);
-  const poll=setInterval(()=>{if(popup.closed){cleanup();reject(Error('Okno prepojenia bolo zatvorené.'));}},1000);
-  function receive(event:MessageEvent){if(event.origin!==url.origin||event.source!==popup||event.data?.nonce!==nonce)return;
-   if(event.data.type==='spektra-ready'&&!sent){sent=true;popup!.postMessage({type:'spektra-request',nonce,operation,payload},url.origin);}
+  const poll=setInterval(()=>{if(closed()){cleanup();reject(Error(frame?'Prenos bol prerušený odchodom z aplikácie.':'Okno prepojenia bolo zatvorené.'));}},1000);
+  function receive(event:MessageEvent){if(event.origin!==url.origin||event.source!==(frame?frame.contentWindow:peer)||event.data?.nonce!==nonce)return;
+   if(event.data.type==='spektra-ready'&&!sent){sent=true;(event.source as Window).postMessage({type:'spektra-request',nonce,operation,payload},url.origin);}
    if(event.data.type==='spektra-result'){cleanup();if(event.data.error)reject(Error(String(event.data.error)));else resolve(event.data.payload);}
   }
   window.addEventListener('message',receive);

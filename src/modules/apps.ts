@@ -1,8 +1,13 @@
 import {APPS} from '../lib/commerce.js';
-import {e,heading} from '../ui.js';
-export function embeddedApp(kind:'quotes'|'rs2'):string{
- const title=kind==='quotes'?'Cenové ponuky':'RS2 – revízne správy';
- return heading('SPEKTRA · JEDNA APLIKÁCIA',title,kind==='quotes'?'Tvorba ponúk, obhliadky a PDF dokumenty.':'Revízne správy a spoločný adresár zákazníkov.')+`<section class="panel app-module"><div class="module-bar"><strong>${e(title)}</strong><a class="btn secondary" href="${e(APPS[kind])}" target="_blank" rel="noopener noreferrer">Otvoriť na celej obrazovke</a></div><iframe class="module-frame" data-agenda="${kind}" src="${e(APPS[kind])}" title="${e(title)}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`;
+import {e,icon} from '../ui.js';
+import {resolvedTheme} from '../lib/theme.js';
+export type EmbeddedKind='quotes'|'rs2'|'doklad';
+const TITLES:Record<EmbeddedKind,string>={quotes:'Cenové ponuky',rs2:'RS2 – revízne správy',doklad:'Príjmový doklad'};
+/** Address of an embedded application in Spektra mode: it then uses the shared theme and hides its own header. */
+export function embeddedUrl(kind:EmbeddedKind):string{const url=new URL(APPS[kind]);url.searchParams.set('spektra','1');url.searchParams.set('theme',resolvedTheme());return url.href;}
+export function embeddedApp(kind:EmbeddedKind):string{
+ const title=TITLES[kind];
+ return `<section class="panel app-module"><div class="module-bar"><strong>${e(title)}</strong><a class="btn ghost module-open" href="${e(APPS[kind])}" target="_blank" rel="noopener noreferrer" title="Otvoriť na celej obrazovke">${icon('external')}<span>Celá obrazovka</span></a></div><iframe class="module-frame" data-agenda="${kind}" src="${e(embeddedUrl(kind))}" title="${e(title)}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`;
 }
 
 export function sppRevisionPage():string{

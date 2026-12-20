@@ -27,11 +27,13 @@ import { embeddedApp, sppRevisionPage } from './modules/apps.js';
 import { companyByIco } from './lib/company-register.js';
 import { editorContent, deviceOptions, type Editor, type EditorType } from './modules/editors.js';
 import { demoData } from './demo.js';
+import { applyTheme, setThemeChoice, watchSystemTheme, type ThemeChoice } from './lib/theme.js';
 
-const routes: [string, string, string][] = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes','Cenové ponuky','euro'], ['revisions','Revízie','shield'], ['rs2','RS2 revízie','shield'], ['spp','SPP revízie','file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce','Zásoby','archive'],['files','Súbory / OneDrive','upload']];
+const routes: [string, string, string][] = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes','Cenové ponuky','euro'], ['revisions','Revízie','shield'], ['rs2','RS2 revízie','shield'], ['spp','SPP revízie','file'], ['doklad','Príjmový doklad','file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce','Zásoby','archive'],['files','Súbory / OneDrive','upload']];
 let data: Data = emptyData(), ready = false, busy = false, editor: Editor | null = null, dirty = false;
 let state: ViewState = { route: 'home', query: '', filter: '', customerTab: 'customers', selectedCustomer: '', date: today(), month: today().slice(0, 7), calendarMode: 'week', knowledgeTab: 'all', workspace: 'real' };
 const root = document.querySelector<HTMLElement>('#app')!;
+applyTheme(); watchSystemTheme();
 const dialog = document.querySelector<HTMLDialogElement>('#editor')!;
 const toastElement = document.querySelector<HTMLElement>('#toast')!;
 let googleBusy=false,googlePending=false;
@@ -59,9 +61,26 @@ function render(): void {
   sppDirty=false;
   const previousCalendar=document.querySelector<HTMLElement>('.time-calendar');
   const calendarPosition=previousCalendar?{top:previousCalendar.scrollTop,left:previousCalendar.scrollLeft,mode:previousCalendar.dataset.mode}:null;
-  const pages: Record<string, () => string> = { revisions:()=>revisionPage(), home: () => dashboard(data, state), jobs: () => jobsPage(data, state), customers: () => customersPage(data, state), calendar: () => calendarPage(data, state), quotes:()=>embeddedApp('quotes'), rs2:()=>embeddedApp('rs2'), spp:()=>sppRevisionPage(), knowledge: () => knowledgePage(data, state), commerce: () => stocksPage(stockView,state.query,!!cloudUser(),state.workspace==='demo'), files:()=>state.workspace==='demo'?'<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>':filesPage(data,fileQueue.filter(f=>f.owner===cloudUser()),fileStatus), settings: () => settingsPage(data, state.workspace === 'demo') };
-  root.innerHTML = `<div class="main-shell streamlined-shell ${state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">S</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${mainNavigation(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${e(cloudState.enabled?cloudState.status:(navigator.onLine?'Uložené v zariadení':'Offline · miestne dáta'))}</span>${moreNavigation()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${button('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${icon('lock')}<span>${e(cloudState.enabled?cloudState.status:"Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${agendaOptions(state.route,state.filter)}${(pages[state.route] || pages.home)!()}</main><footer class="app-footer"><span>Spektra Servis <b>v${APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${e(routes.find(r=>r[0]===state.route)?.[1]||'Nastavenia')}</span></footer></div>`;
+  const pages: Record<string, () => string> = { revisions:()=>revisionPage(), home: () => dashboard(data, state), jobs: () => jobsPage(data, state), customers: () => customersPage(data, state), calendar: () => calendarPage(data, state), quotes:()=>embeddedApp('quotes'), rs2:()=>embeddedApp('rs2'), doklad:()=>embeddedApp('doklad'), spp:()=>sppRevisionPage(), knowledge: () => knowledgePage(data, state), commerce: () => stocksPage(stockView,state.query,!!cloudUser(),state.workspace==='demo'), files:()=>state.workspace==='demo'?'<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>':filesPage(data,fileQueue.filter(f=>f.owner===cloudUser()),fileStatus), settings: () => settingsPage(data, state.workspace === 'demo') };
+  root.innerHTML = `<div class="main-shell streamlined-shell ${['quotes','rs2','doklad'].includes(state.route) ? 'spp-shell app-shell' : state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">S</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${mainNavigation(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${e(cloudState.enabled?cloudState.status:(navigator.onLine?'Uložené v zariadení':'Offline · miestne dáta'))}</span>${moreNavigation()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${button('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${icon('lock')}<span>${e(cloudState.enabled?cloudState.status:"Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${state.route==='jobs'?'':agendaOptions(state.route,state.filter)}${(pages[state.route] || pages.home)!()}</main><footer class="app-footer"><span>Spektra Servis <b>v${APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${e(routes.find(r=>r[0]===state.route)?.[1]||'Nastavenia')}</span></footer></div>`;
   if((state.route==='calendar'||state.route==='home')&&calendarPosition){const grid=document.querySelector<HTMLElement>('.time-calendar');if(grid){grid.scrollTop=calendarPosition.top;grid.scrollLeft=grid.dataset.mode===calendarPosition.mode?calendarPosition.left:0;}}
+  else if(state.route==='calendar'||state.route==='home')revealSelectedDay();
+}
+/** On a narrow screen the week is wider than the viewport: bring the selected day and the working morning into view. */
+function revealSelectedDay(): void {
+  const grid=document.querySelector<HTMLElement>('.time-calendar'); if(!grid)return;
+  const day=grid.querySelector<HTMLElement>('.time-head .is-selected')||grid.querySelector<HTMLElement>('.time-head .is-today');
+  const heads=[...grid.querySelectorAll<HTMLElement>('.time-head button')];
+  if(day&&grid.scrollWidth>grid.clientWidth+4){
+    // Align to whole columns, keeping the day before the selected one visible for context.
+    const axis=grid.querySelector<HTMLElement>('.time-head>span')?.offsetWidth||42;
+    const visible=Math.max(1,Math.floor((grid.clientWidth-axis)/day.offsetWidth));
+    const first=Math.max(0,Math.min(heads.indexOf(day)-1,heads.length-visible));
+    grid.scrollLeft=Math.max(0,(heads[first]?.offsetLeft||axis)-axis);
+  }
+  const index=day?heads.indexOf(day):-1;
+  const events=index<0?[]:[...(grid.querySelectorAll<HTMLElement>('.time-day')[index]?.querySelectorAll<HTMLElement>('.time-event')||[])];
+  if(events.length&&grid.scrollHeight>grid.clientHeight+4)grid.scrollTop=Math.max(0,Math.floor((Math.min(...events.map(el=>el.offsetTop))-36)/72)*72);
 }
 setManualRefresh(() => { if (state.route === 'knowledge') render(); });
 async function commit(next: Data, expected = data.revision): Promise<void> {
@@ -207,8 +226,13 @@ async function act(action: string, el: HTMLElement): Promise<void> {
     if(dirty)throw Error('Najskôr uložte rozpracované zmeny.');
     if(state.workspace!=='real')throw Error('Ukážkové zákazky sa neprenášajú.');
     const job=data.jobs.find(j=>j.id===id);if(!job)throw Error('Zákazka sa nenašla.');
-    await openIntegration(action==='job-quotes'?'quotes':'rs2','prefill',{job,customer:data.customers.find(c=>c.id===job.customerId),device:data.devices.find(d=>d.id===job.deviceId)});
-    message('Údaje boli predvyplnené. Dokončite a uložte dokument v otvorenej aplikácii.');return;
+    const target=action==='job-quotes'?'quotes':'rs2';
+    if(dialog.open&&!closeEditor())return;
+    nav(target);
+    const frame=document.querySelector<HTMLIFrameElement>(`.module-frame[data-agenda="${target}"]`)||undefined;
+    message(`Otváram ${target==='quotes'?'Cenové ponuky':'RS2'} s údajmi zákazky ${job.number}…`);
+    await openIntegration(target,'prefill',{job,customer:data.customers.find(c=>c.id===job.customerId),device:data.devices.find(d=>d.id===job.deviceId)},frame);
+    message('Údaje boli predvyplnené. Dokončite a uložte dokument.');return;
   }
   if(action==='cost-job') {if(dirty)throw Error('Najskôr uložte zákazku.');if(!closeEditor())return;costJobId=id;costRevision=data.revision;costLines=structuredClone(data.jobs.find(j=>j.id===id)?.costing||[]);showCost();return;}
   if(action==='cost-add'||action==='cost-remove'||action==='cost-labor'||action==='cost-transport') {
@@ -234,6 +258,7 @@ async function act(action: string, el: HTMLElement): Promise<void> {
   }
 
   if (action === 'manual-delete' && state.workspace === 'real') return deleteManual(id);
+  if (action === 'set-theme') { setThemeChoice((el.dataset.themeChoice || 'auto') as ThemeChoice); for (const b of document.querySelectorAll<HTMLElement>('[data-action="set-theme"]')) { const on = b.dataset.themeChoice === el.dataset.themeChoice; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); } return; }
   if (action.startsWith('route-')) { if (dialog.open && !closeEditor()) return; nav(action.slice(6)); return; }
   if (action === 'new-customer') return openEditor('customer');
   if (action === 'new-device') return openEditor('device');

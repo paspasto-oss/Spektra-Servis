@@ -9,6 +9,11 @@ const compiler = fs.existsSync('node_modules/typescript/bin/tsc') ? [process.exe
 function tsc(args) { cp.execFileSync(compiler[0], [...compiler[1], ...args], {stdio:'inherit'}); }
 tsc(['--noEmit','--strict','--target','ES2022','--module','ESNext','--moduleResolution','bundler','--allowImportingTsExtensions','--lib','ES2022,DOM','supabase/functions/google-calendar/core.ts','supabase/functions/google-calendar/service.ts']);
 tsc(['-p','tsconfig.json']);
+// Tmavý režim sa odvodzuje zo styles.css, aby sa pri zmene vzhľadu nerozišiel.
+fs.writeFileSync('public/styles-dark.css', require('./dark-theme.cjs').generate(fs.readFileSync('public/styles.css','utf8')));
+// SPP: tmavý režim formulára; správa (.report/.page) ostáva svetlá ako dokument.
+{const spp=fs.readFileSync('public/spp-app.html','utf8'),dark=require('./dark-theme.cjs').generate(spp.split('/*spektra-dark-start*/')[0].replace(/^[\s\S]*?<style>/,''),{exclude:'report|\\.page|preview'});
+ fs.writeFileSync('public/spp-app.html',spp.replace(/\/\*spektra-dark-start\*\/[\s\S]*?\/\*spektra-dark-end\*\//,()=>'/*spektra-dark-start*/\n'+dark+'/*spektra-dark-end*/'));}
 fs.cpSync('public', 'dist', {recursive:true});
 function walk(dir) { return fs.readdirSync(dir, {withFileTypes:true}).flatMap(x => x.isDirectory() ? walk(path.join(dir,x.name)) : [path.join(dir,x.name)]); }
 fs.mkdirSync('dist/vendor', {recursive:true});
@@ -28,7 +33,7 @@ tsc(['-p','tsconfig.json','--module','commonjs','--moduleResolution','node','--o
 const modules = walk('.build').filter(f=>f.endsWith('.js')).map(f=>JSON.stringify(path.relative('.build',f).replaceAll('\\','/'))+':function(require,module,exports){\n'+fs.readFileSync(f,'utf8')+'\n}');
 const bundle = `(function(){'use strict';const modules={${modules.join(',\n')}};const cache={};function load(id){if(cache[id])return cache[id].exports;if(!modules[id])throw new Error('Module '+id);const module={exports:{}};cache[id]=module;function require(request){const parts=id.split('/');parts.pop();for(const p of request.split('/')){if(p==='.'||p==='')continue;if(p==='..')parts.pop();else parts.push(p);}return load(parts.join('/'));}modules[id](require,module,module.exports);return module.exports;}load('app.js');})();`;
 let html=fs.readFileSync('public/index.html','utf8');
-html=html.replace('<link rel="manifest" href="./manifest.webmanifest">','').replace('<link rel="icon" href="./icon.svg" type="image/svg+xml">','').replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+ fs.readFileSync('public/styles.css','utf8')+'</style>');
+html=html.replace('<link rel="manifest" href="./manifest.webmanifest">','').replace('<link rel="icon" href="./icon.svg" type="image/svg+xml">','').replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+ fs.readFileSync('public/styles.css','utf8')+'</style>').replace('<link rel="stylesheet" href="./styles-dark.css">',()=>'<style>'+ fs.readFileSync('public/styles-dark.css','utf8')+'</style>');
 html=html.replace('<script type="module" src="./assets/app.js"></script>',()=>'<script>'+ bundle.replace(/<\/script/gi,'<\\/script')+'</script>');
 fs.writeFileSync('Spektra-Servis.html',html);
 console.log('Built dist/ + Spektra-Servis.html; cache '+version);
