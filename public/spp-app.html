@@ -65,6 +65,9 @@
 .tabs button{background:#fff;border:1px solid #dce1e7;color:#283748;border-radius:999px;font-weight:650}
 .tabs button.active{background:var(--ink);border-color:var(--ink);color:#fff}
 .card{border-radius:13px}
+/* Profil revízie a podobné bloky: neutrálne ako v Spektre, bez modrého podfarbenia. */
+.profile-strip{background:#f6f8fa;border-color:var(--line)}
+label{font-size:12.5px}
 
 /* Tmavý režim – ručné doladenie (zvyšok generuje tools/dark-theme.cjs nižšie). Správa .report ostáva svetlá. */
 @media screen{html[data-theme="dark"] .tabs button.active{background:#e6edf3;border-color:#e6edf3;color:#173247}html[data-theme="dark"] summary{color:#9cc8ff}html[data-theme="dark"] .report{color-scheme:light}}
@@ -101,6 +104,7 @@ html[data-theme="dark"]{--ink:#d4dce6;--muted:#b1b8c0;--line:#3f4851;--bg:#1b212
 :where(html[data-theme="dark"]) .secondary{background:#212a33;border:1px solid #42484f}
 :where(html[data-theme="dark"]) .secondary:hover,:where(html[data-theme="dark"]) .ghost:hover{background:#1e2329}
 :where(html[data-theme="dark"]) .tabs button{background:#212a33;border:1px solid #42484f;color:#cbd3dd}
+:where(html[data-theme="dark"]) .profile-strip{background:#1e2329}
 }
 /*spektra-dark-end*/
 </style></head><body>

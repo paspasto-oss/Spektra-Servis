@@ -5,7 +5,7 @@ test('dark palette darkens surfaces, lightens text and keeps brand colours',()=>
  a.ok(parseInt(darken('#173247','text').slice(1,3),16)>180);
  a.equal(darken('#c20000','surface'),null);a.equal(darken('white','text'),null);
  const css=generate('.card{background:#fff;color:#173247}.report{background:#fff}@media print{.x{color:#000}}',{exclude:'report'});
- a.match(css,/html\[data-theme="dark"\] \.card\{background:#[0-9a-f]{6};color:#[0-9a-f]{6}\}/);
+ a.match(css,/:where\(html\[data-theme="dark"\]\) \.card\{background:#[0-9a-f]{6};color:#[0-9a-f]{6}\}/);
  a.doesNotMatch(css,/\.report|\.x/);a.match(css,/^\/\*[^*]*\*\/\n@media screen\{/);
 });
 test('generated dark styles are current and documents stay light',()=>{

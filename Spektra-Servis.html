@@ -141,7 +141,304 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
 .streamlined-shell.spp-shell #main-content{flex-direction:column;padding:0}.streamlined-shell.spp-shell .agenda-options{flex:none;padding:8px 16px;margin:0}.streamlined-shell.spp-shell .agenda-shell{flex:none}.streamlined-shell.spp-shell>.topbar{flex:none}@media(max-width:760px){.streamlined-shell.spp-shell{height:100dvh}}
 /* Google calendar integration */
 .google-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;margin-bottom:16px;background:#fff;border:1px solid var(--border,#dbe3ed);border-radius:12px}.google-status p{margin:0;flex:1;min-width:200px}.google-check{display:flex;align-items:center;gap:10px;margin:14px 0}.google-check input{width:20px;height:20px;flex-shrink:0}.google-redirect{display:block;overflow-wrap:anywhere;margin:12px 0;padding:12px;background:#f0f4f8}.event-google{background:#e8f0fe!important;border-left:3px solid #1a73e8!important;color:#153764!important}.google-event-detail{max-width:660px;width:calc(100vw - 32px);border:1px solid #dbe3ed;border-radius:16px;padding:24px}.google-event-detail::backdrop{background:#001b36aa}.google-event-detail .toolbar{flex-wrap:wrap}.google-event-detail h2{overflow-wrap:anywhere}.google-reply{padding:10px 12px;border-radius:8px;background:#f0f4f8;margin:12px 0}.calendar-google-link{font-size:13px}.google-message-warning{color:#9d3905}
-</style></head><body><a class="skip-link" href="#main-content">Preskočiť na obsah</a><div id="app"><main class="fatal"><h1>Spektra Servis</h1><p>Otváram váš pracovný priestor…</p></main></div><dialog id="editor" aria-labelledby="editor-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><div id="update-notice" class="update-notice" hidden></div><noscript>Na spustenie aplikácie je potrebný JavaScript. Údaje sa neodosielajú do cloudu.</noscript><script>(function(){'use strict';const modules={"app.js":function(require,module,exports){
+
+
+/* Compact app chrome: navigation shares the desktop header so editors get the viewport. */
+@media screen {
+ .streamlined-shell>.topbar{height:52px;min-height:52px;padding:0 16px;gap:18px;flex:none;justify-content:space-between}
+ .streamlined-shell .brand{font-size:17px;gap:9px;padding:0;flex:none;line-height:1.1}
+ .streamlined-shell .brand-mark{width:30px;height:30px;border-radius:9px;font-size:23px;box-shadow:none}
+ .streamlined-shell .brand small{font-size:7px;letter-spacing:3px;margin-top:3px}
+ .streamlined-shell .agenda-shell{flex:1;min-width:0;width:auto;max-width:none;margin:0;padding:0}
+ .streamlined-shell .agenda-nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;padding:3px}
+ .streamlined-shell .agenda-button{flex:0 0 auto;flex-direction:row;gap:7px;min-height:38px;padding:7px 11px;border-color:transparent;border-radius:7px;white-space:nowrap;background:transparent;text-align:left}
+ .streamlined-shell .agenda-button strong{font-size:13px;line-height:1.2}
+ .streamlined-shell .agenda-button small{display:none}
+ .streamlined-shell .agenda-button .icon{width:17px;height:17px}
+ .streamlined-shell .agenda-button.selected{background:var(--red-soft);border-color:#efc3c3;box-shadow:none;color:var(--red)}
+ .streamlined-shell .agenda-button:hover{background:#f2f5f8}
+ .streamlined-shell .top-actions{flex:none;gap:12px;min-width:0}
+ .streamlined-shell .save-state{margin:0;font-size:10px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .streamlined-shell .more-navigation summary{padding:7px 11px;min-height:36px}
+ .streamlined-shell .more-navigation nav{max-width:calc(100vw - 24px)}
+ .streamlined-shell.spp-shell #main-content{max-width:none}
+ .streamlined-shell.spp-shell .agenda-options{padding:3px 16px;gap:5px;border-bottom:1px solid var(--line);background:#fff}
+ .streamlined-shell.spp-shell .agenda-options .btn{min-height:30px;padding:4px 11px;font-size:12px;border-radius:6px}
+ .streamlined-shell.spp-shell .agenda-options .icon{height:15px;width:15px}
+}
+@media screen and (max-width:1199px){
+ .streamlined-shell .save-state{display:none}
+}
+@media screen and (max-width:899px){
+ .streamlined-shell>.topbar{height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:4px 10px 0}
+ .streamlined-shell .brand{min-height:40px;font-size:15px}
+ .streamlined-shell .brand small{display:none}
+ .streamlined-shell .top-actions{grid-column:2;grid-row:1}
+ .streamlined-shell .agenda-shell{grid-column:1/-1;grid-row:2;width:100%}
+ .streamlined-shell .agenda-nav{gap:2px;padding:2px 0}
+ .streamlined-shell .agenda-button{flex:1 0 auto;justify-content:center;min-height:44px;padding:7px 9px;gap:5px}
+ .streamlined-shell .agenda-button strong{font-size:12px}
+ .streamlined-shell .agenda-button .icon{height:16px;width:16px}
+ .streamlined-shell .more-navigation summary{min-height:40px}
+ .streamlined-shell.spp-shell .agenda-options{padding:2px 10px}
+ .streamlined-shell.spp-shell .agenda-options .btn{min-height:40px;padding:6px 12px}
+}
+@media screen and (max-width:479px){
+ .streamlined-shell .agenda-button{padding:7px 5px;gap:4px}
+ .streamlined-shell .agenda-button strong{font-size:11px}
+ .streamlined-shell .agenda-button .icon{display:none}
+}
+@media screen and (pointer:coarse){
+ .streamlined-shell .agenda-button,.streamlined-shell .more-navigation summary,.streamlined-shell.spp-shell .agenda-options .btn{min-height:44px}
+}
+
+/* ===== 0.2 · Prehľadnejšie ovládanie =====================================
+   Doplnková vrstva nad pôvodným vzhľadom: spodná lišta na mobile, kompaktné
+   pruhy, filtre zákaziek s počtami a zoskupený zoznam zákaziek. */
+.nav-short{display:none;font-style:normal}
+.job-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #dce1e7;background:#fff;color:#283748;font-size:13px;font-weight:650}
+.chip b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#eef2f6;color:#46576a;font-size:11px;font-weight:750}
+.chip:hover{background:#f6f8fa}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.active b{background:#ffffff26;color:#fff}
+.job-group{margin-bottom:16px}
+.job-group-title{display:flex;align-items:center;gap:8px;padding:14px 22px 6px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:750}
+.job-group-title span{font-size:11px;color:#8a99a8;font-weight:650;letter-spacing:0}
+.job-group:first-of-type .job-group-title{color:var(--red)}
+.customer-filter-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.customer-filter-note .btn{margin-left:auto}
+.more-navigation summary .icon{width:18px;height:18px}
+
+@media(max-width:760px){
+ :root{--tabbar:62px}
+ /* Kompaktná hlavička: logo, stav uloženia, ponuka Viac. */
+ .streamlined-shell>.topbar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;height:52px;min-height:52px;padding:0 12px;gap:10px;box-shadow:0 1px 0 var(--line)}
+ .streamlined-shell .top-actions{grid-column:auto;grid-row:auto;gap:6px}
+ .streamlined-shell .save-state{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);max-width:120px;line-height:1.2}
+ .streamlined-shell .more-navigation summary{min-height:40px;min-width:40px;padding:0 10px;justify-content:center}
+ .streamlined-shell .more-label{display:none}
+ .streamlined-shell .more-navigation nav{position:fixed;right:10px;left:auto;top:58px;width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 140px);overflow:auto}
+ /* Hlavné agendy ako spodná lišta na dosah palca. */
+ .streamlined-shell .agenda-shell{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:0 2px env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px #0d243a12;max-width:none;width:auto;margin:0}
+ .streamlined-shell .agenda-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+ .streamlined-shell .agenda-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tabbar);padding:7px 2px 6px;border:0;border-radius:0;background:transparent;color:#5b6b7c;box-shadow:none;text-align:center}
+ .streamlined-shell .agenda-button>span{display:block}
+ .streamlined-shell .agenda-button .icon{display:block;width:23px;height:23px;margin:0 auto}
+ .streamlined-shell .agenda-button strong,.streamlined-shell .agenda-button small{display:none}
+ .streamlined-shell .agenda-button .nav-short{display:block;font-size:11px;font-weight:650;line-height:1.1;white-space:nowrap}
+ .streamlined-shell .agenda-button.selected{color:var(--red);background:transparent;box-shadow:inset 0 3px 0 var(--red)}
+ .streamlined-shell .agenda-button.selected>.icon{color:var(--red)}
+ .streamlined-shell .agenda-button:hover{background:transparent}
+ .streamlined-shell{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom))}
+ .streamlined-shell.calendar-shell,.streamlined-shell.spp-shell{height:calc(100dvh - var(--tabbar) - env(safe-area-inset-bottom));padding-bottom:0}
+ .streamlined-shell.calendar-shell>.topbar{display:flex}
+ .toast,.update-notice{bottom:calc(var(--tabbar) + 12px + env(safe-area-inset-bottom))}
+ /* Úspornejšie pruhy. */
+ .streamlined-shell .demo-banner,.streamlined-shell .storage-banner{flex-wrap:nowrap;align-items:center;padding:6px 12px;gap:8px;font-size:11px;line-height:1.3}
+ .streamlined-shell .demo-banner>span{display:none}
+ .streamlined-shell .demo-banner .btn{margin-left:auto;min-height:32px;padding:2px 8px;font-size:11px;white-space:nowrap}
+ .streamlined-shell .storage-banner span{max-width:none;flex:1}
+ /* Kalendár: rýchle akcie a Google lišta v jednom riadku. */
+ .streamlined-shell .home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 10px;gap:6px}
+ .streamlined-shell .home-shortcuts .btn{min-height:40px;padding:6px 6px;font-size:12px;white-space:nowrap}
+ .calendar-shell .google-status{flex-wrap:nowrap;margin:0;padding:6px 10px;gap:6px;border-radius:0;border-width:0 0 1px;font-size:12px}
+ .calendar-shell .google-status p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+ .calendar-shell .google-status .btn{min-height:34px;padding:4px 10px;font-size:12px;white-space:nowrap}
+ /* Zákazky. */
+ .page-heading .heading-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+ .page-heading .heading-actions .btn{flex:1 1 auto}
+ .job-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 14px;padding:0 14px 2px;scrollbar-width:none}
+ .job-chips::-webkit-scrollbar{display:none}
+ .chip{flex:none}
+ .job-group-title{padding:12px 16px 4px}
+}
+@media(max-width:760px){
+ .job-chips{gap:6px}
+ .chip{min-height:36px;padding:5px 11px;font-size:12px;gap:6px}
+ .chip b{min-width:20px;height:20px;font-size:10px}
+}
+@media(max-width:760px){
+ /* Týždeň na mobile: presne tri celé dni na šírku, ďalšie posunutím. */
+ .calendar-shell .time-week:not(.day-view){min-width:calc(42px + (100vw - 42px) * 7 / 3)}
+}
+
+/* ===== 0.2 · Jedna aplikácia: vložené agendy, rýchle akcie, revízie ===== */
+.app-shell .demo-banner,.app-shell .storage-banner{display:none}
+.app-shell .module-bar{padding:6px 12px;background:#fff}
+.app-shell .module-bar strong{display:block;font-size:14px}
+.module-open{min-height:34px;padding:4px 10px;font-size:12px}
+.app-shell .module-frame{height:100%;min-height:0;flex:1}
+.app-shell .app-module{flex-direction:column}
+.quick-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quick-action{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid #dce1e7;background:#fff;color:#283748;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer}
+.quick-action .icon{width:16px;height:16px;color:var(--red)}
+.quick-action:hover{background:#fff6f6;border-color:#f0c9c9}
+.agenda .quick-actions{margin-top:8px}
+.contact-line a{color:inherit;text-decoration:underline;text-decoration-color:#c9d3dd;text-underline-offset:3px}
+.agenda-choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:22px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.agenda-choice:hover{border-color:#f0b9b9;box-shadow:0 6px 18px #17324712}
+.agenda-choice strong{display:block;font-size:16px}
+.agenda-choice small{display:block;color:var(--muted);font-weight:450;margin-top:3px;font-size:13px}
+.choice-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--red-soft);color:var(--red)}
+.choice-icon .icon{width:24px;height:24px}
+.choice-arrow{color:#9aa7b4}
+@media(max-width:760px){
+ .app-shell .module-bar{padding:4px 10px}
+ .app-shell .module-bar strong{font-size:13px}
+ .module-open span{display:none}
+ .quick-action{min-height:40px;padding:6px 12px}
+ .job-card .quick-actions{margin-left:-2px}
+}
+
+/* ===== 0.2 · Vzhľad: prepínač a ručné doladenie tmavého režimu =====
+   Väčšinu tmavých farieb odvodzuje tools/dark-theme.cjs do styles-dark.css (pri každom builde). */
+.theme-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.theme-switch>span{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.theme-switch button{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:650;padding:4px}
+.theme-switch button.active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media screen{
+ html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+ html[data-theme="dark"] .time-day{background:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,#26313b 35px,#26313b 36px,transparent 36px,transparent 71px,#33404c 71px,#33404c 72px)}
+ html[data-theme="dark"] .time-day.is-today{background-color:#1d2a36}
+ html[data-theme="dark"] .time-head b{color:var(--ink)}
+ html[data-theme="dark"] :is(input,select,textarea){background:#18212a;color:var(--ink);border-color:#3d4852}
+ html[data-theme="dark"] ::placeholder{color:#8392a1}
+ html[data-theme="dark"] dialog{background:var(--paper);color:var(--ink)}
+ html[data-theme="dark"] dialog::backdrop{background:#000a}
+ html[data-theme="dark"] .chip.active,html[data-theme="dark"] .theme-switch button.active{background:#e6edf3;border-color:#e6edf3;color:#173247}
+ html[data-theme="dark"] .chip.active b{background:#17324722;color:#173247}
+ html[data-theme="dark"] .brand{color:#e6edf3}
+ html[data-theme="dark"] .module-frame{background:var(--bg)}
+ html[data-theme="dark"] img{opacity:.92}
+ /* Červený text a ikony sú na tmavom pozadí svetlejšie, aby boli čitateľné; červené tlačidlá ostávajú. */
+ html[data-theme="dark"] :is(.eyebrow,legend,.job-group:first-of-type .job-group-title,.danger-text,.text-link:hover,.agenda-choice .choice-icon){color:#ff6b6b}
+ html[data-theme="dark"] .streamlined-shell .agenda-button.selected,html[data-theme="dark"] .streamlined-shell .agenda-button.selected>.icon,html[data-theme="dark"] .quick-action .icon{color:#ff6b6b}
+ html[data-theme="dark"] .streamlined-shell .agenda-button.selected{box-shadow:inset 0 3px 0 #ff6b6b}
+ html[data-theme="dark"] .search-field input{background:transparent;border:0}
+ html[data-theme="dark"] .search-field{background:#18212a}
+}
+</style><style>/* Vygenerované nástrojom tools/dark-theme.cjs – neupravujte ručne. */
+@media screen{
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"]{--bg:#1c2225;--paper:#212a33;--ink:#cadae6;--muted:#b3bac2;--line:#3d4852;--red-soft:#2c1a1c}
+:where(html[data-theme="dark"]) .secondary{background:#212a33;border-color:#42484f;color:#cbd3dd}
+:where(html[data-theme="dark"]) .secondary:hover{background:#1e2329}
+:where(html[data-theme="dark"]) .ghost:hover{background:#1b1f24}
+:where(html[data-theme="dark"]) .light{background:#212a33}
+:where(html[data-theme="dark"]) .icon-btn:hover{background:#181b1f}
+:where(html[data-theme="dark"]) .skip-link{background:#212a33}
+:where(html[data-theme="dark"]) .workspace-label{color:#a9b0ba}
+:where(html[data-theme="dark"]) .nav-item:not(.active):hover{background:#212a3308}
+:where(html[data-theme="dark"]) .nav-item b{background:#212a3317}
+:where(html[data-theme="dark"]) .local-status{border:1px solid #36404a12}
+:where(html[data-theme="dark"]) .profile{border-top:1px solid #36404a12}
+:where(html[data-theme="dark"]) .topbar{background:#212a33}
+:where(html[data-theme="dark"]) .breadcrumb{color:#b4b9c0}
+:where(html[data-theme="dark"]) .save-state{color:#b9c1be}
+:where(html[data-theme="dark"]) .storage-banner,:where(html[data-theme="dark"]) .demo-banner{background:#2c281b;color:#cec6b9;border-bottom:1px solid #544d3e}
+:where(html[data-theme="dark"]) .storage-banner .text-link{color:#d1c7b8}
+:where(html[data-theme="dark"]) .demo-banner{background:#241d16;border-color:#574b40}
+:where(html[data-theme="dark"]) .stat{background:#212a33}
+:where(html[data-theme="dark"]) .job-card:hover{background:#1d2430}
+:where(html[data-theme="dark"]) .job-symbol{background:#181e27;color:#9cadc8}
+:where(html[data-theme="dark"]) .job-symbol.servis{background:#241d16}
+:where(html[data-theme="dark"]) .job-symbol.revizia{background:#15211b;color:#b2d7cb}
+:where(html[data-theme="dark"]) .job-symbol.montaz{background:#1e1929}
+:where(html[data-theme="dark"]) .job-meta{color:#aaafb5}
+:where(html[data-theme="dark"]) .badge{color:#b0b6bf;background:#191e24}
+:where(html[data-theme="dark"]) .badge.planned{color:#9daecd;background:#191e29}
+:where(html[data-theme="dark"]) .badge.active{background:#241f16}
+:where(html[data-theme="dark"]) .badge.parts{color:#b7a0c4;background:#1f1624}
+:where(html[data-theme="dark"]) .badge.done{color:#b8ddd4;background:#15221c}
+:where(html[data-theme="dark"]) .badge.cancelled{color:#bfa9ae;background:#27181a}
+:where(html[data-theme="dark"]) .quick-card:after{border:28px solid #36404a04}
+:where(html[data-theme="dark"]) .due-row{border-top:1px solid #3d424a}
+:where(html[data-theme="dark"]) .due-row:hover{background:#1d2430}
+:where(html[data-theme="dark"]) .due-icon{background:#1c2025}
+:where(html[data-theme="dark"]) .empty>.icon{background:#1b2025}
+:where(html[data-theme="dark"]) .search-field{background:#212a33;border:1px solid #41464e}
+:where(html[data-theme="dark"]) .search-field:focus-within{border-color:#5d4548}
+:where(html[data-theme="dark"]) .filter-label select{border:1px solid #41464e;background:#212a33}
+:where(html[data-theme="dark"]) .tabs{border-bottom:1px solid #3f464f}
+:where(html[data-theme="dark"]) .tabs button span{background:#15181d}
+:where(html[data-theme="dark"]) .initials{background:#1b1521;color:#b5a9c0}
+:where(html[data-theme="dark"]) .tag{background:#1a1f24;color:#a9afb6}
+:where(html[data-theme="dark"]) .contact-line{color:#abb1b8}
+:where(html[data-theme="dark"]) .square-icon{background:#161d25;color:#a8b2bd}
+:where(html[data-theme="dark"]) .segmented{background:#1c2025}
+:where(html[data-theme="dark"]) .segmented .active{background:#212a33}
+:where(html[data-theme="dark"]) .day{color:#b0b6bd}
+:where(html[data-theme="dark"]) .day:hover{background:#1a2027}
+:where(html[data-theme="dark"]) .day.selected{border-color:#543e41}
+:where(html[data-theme="dark"]) .inline-note{color:#aaafb6;background:#191c21}
+:where(html[data-theme="dark"]) .verification{color:#d0c0aa}
+:where(html[data-theme="dark"]) .verification.field{color:#b2dacf}
+:where(html[data-theme="dark"]) .verification.manufacturer{color:#9fafca}
+:where(html[data-theme="dark"]) .settings-panel .notice{background:#292319;color:#d0c0aa}
+:where(html[data-theme="dark"]) .field>span{color:#bac1c8}
+:where(html[data-theme="dark"]) .field input,:where(html[data-theme="dark"]) .field select,:where(html[data-theme="dark"]) .field textarea{border:1px solid #414950;background:#212a33}
+:where(html[data-theme="dark"]) dialog{background:#212a33}
+:where(html[data-theme="dark"]) .modal-footer{background:#20272e}
+:where(html[data-theme="dark"]) .form-error{background:#2b1a1b;border:1px solid #563f42}
+:where(html[data-theme="dark"]) .update-notice{background:#212a33}
+@media(max-width:760px){:where(html[data-theme="dark"]) .mobile-nav{background:#212a33;border-top:1px solid #3f454f}
+:where(html[data-theme="dark"]) .mobile-nav .nav-item.active{background:#2c1a1c}
+:where(html[data-theme="dark"]) .mobile-nav .nav-item:hover:not(.active){background:#1d2227;color:#b0b6bd}}
+:where(html[data-theme="dark"]) .quick-card .dark-outline{border-color:#36404a80}
+:where(html[data-theme="dark"]) .stock-row{border-bottom:1px solid var(--border,#3a4550)}
+:where(html[data-theme="dark"]) .stock-row small{color:#bfbfbf}
+:where(html[data-theme="dark"]) #cost-summary{background:#2c1a1a}
+:where(html[data-theme="dark"]) .time-calendar{border-top:1px solid #3e4a56;background:#212a33}
+:where(html[data-theme="dark"]) .time-head{background:#212a33;border-bottom:1px solid #3e4a56}
+:where(html[data-theme="dark"]) .time-head>span{color:#b6b9bb}
+:where(html[data-theme="dark"]) .time-head button{border-left:1px solid #3a4550;background:#212a33;color:#bec0c2}
+:where(html[data-theme="dark"]) .time-head .is-selected{background:#171c26}
+:where(html[data-theme="dark"]) .time-axis{background:#212a33}
+:where(html[data-theme="dark"]) .time-axis span{color:#b6b9bb}
+:where(html[data-theme="dark"]) .time-day{border-left:1px solid #3e4a56;background:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,#1c1e20 35px,#1c1e20 36px,transparent 36px,transparent 71px,#11161a 71px,#11161a 72px)}
+:where(html[data-theme="dark"]) .time-day.is-today{background-color:#1d2530}
+:where(html[data-theme="dark"]) .time-event{border:1px solid #36404a}
+:where(html[data-theme="dark"]) .time-legend{color:#bec0c2}
+:where(html[data-theme="dark"]) .time-slot:hover{background:#171c26}
+:where(html[data-theme="dark"]) .time-slot:focus-visible{background:#10151b}
+:where(html[data-theme="dark"]) .customer-suggestions button{background:#1a202b;border:1px solid #3d4552}
+:where(html[data-theme="dark"]) .customer-suggestions small{color:#b9bfc5}
+:where(html[data-theme="dark"]) .sidebar .nav-item:not(.active):hover{background:#212a3312}
+:where(html[data-theme="dark"]) .module-bar{background:#1a242b}
+:where(html[data-theme="dark"]) .module-frame{background:#212a33}
+:where(html[data-theme="dark"]) .calendar-menu summary:hover{background:#171d23}
+:where(html[data-theme="dark"]) .calendar-menu-panel{background:#212a33}
+:where(html[data-theme="dark"]) .calendar-menu-panel [data-action=calendar-mode]{background:#212a33}
+:where(html[data-theme="dark"]) .calendar-menu-panel [data-action=calendar-mode].active{background:#171c26}
+:where(html[data-theme="dark"]) .time-head>span{background:#212a33;border-right:1px solid #3e4a56}
+:where(html[data-theme="dark"]) .time-axis{border-right:1px solid #3e4a56}
+@media(max-width:760px){:where(html[data-theme="dark"]) .home-shortcuts{background:#212a33}}
+:where(html[data-theme="dark"]) .agenda-button{background:#212a33}
+:where(html[data-theme="dark"]) .agenda-button:hover{background:#311e1e}
+:where(html[data-theme="dark"]) .more-navigation summary{background:#212a33}
+:where(html[data-theme="dark"]) .more-navigation nav{background:#212a33}
+:where(html[data-theme="dark"]) .agenda-choice{background:#212a33}
+:where(html[data-theme="dark"]) .google-status{background:#212a33;border:1px solid var(--border,#3d4753)}
+:where(html[data-theme="dark"]) .google-redirect{background:#191f25}
+:where(html[data-theme="dark"]) .event-google{background:#171c26!important;color:#c2d0e2!important}
+:where(html[data-theme="dark"]) .google-event-detail{border:1px solid #3d4753}
+:where(html[data-theme="dark"]) .google-reply{background:#191f25}
+@media screen{:where(html[data-theme="dark"]) .streamlined-shell .agenda-button.selected{border-color:#564040}
+:where(html[data-theme="dark"]) .streamlined-shell .agenda-button:hover{background:#1b2025}
+:where(html[data-theme="dark"]) .streamlined-shell.spp-shell .agenda-options{background:#212a33}}
+:where(html[data-theme="dark"]) .chip{border:1px solid #42484f;background:#212a33;color:#cbd3dd}
+:where(html[data-theme="dark"]) .chip b{background:#181d22;color:#bdc5ce}
+:where(html[data-theme="dark"]) .chip:hover{background:#1e2329}
+:where(html[data-theme="dark"]) .chip.active b{background:#212a3326}
+@media(max-width:760px){:where(html[data-theme="dark"]) .streamlined-shell .agenda-shell{background:#212a33}
+:where(html[data-theme="dark"]) .streamlined-shell .agenda-button{color:#b6bdc4}}
+:where(html[data-theme="dark"]) .app-shell .module-bar{background:#212a33}
+:where(html[data-theme="dark"]) .quick-action{border:1px solid #42484f;background:#212a33;color:#cbd3dd}
+:where(html[data-theme="dark"]) .quick-action:hover{background:#2f1c1c;border-color:#553f3f}
+:where(html[data-theme="dark"]) .agenda-choice:hover{border-color:#584141}
+}
+</style><script data-spektra-theme>/* Vzhľad pred vykreslením, bez bieleho záblesku. */try{var t=localStorage.getItem("spektra-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script></head><body><a class="skip-link" href="#main-content">Preskočiť na obsah</a><div id="app"><main class="fatal"><h1>Spektra Servis</h1><p>Otváram váš pracovný priestor…</p></main></div><dialog id="editor" aria-labelledby="editor-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><div id="update-notice" class="update-notice" hidden></div><noscript>Na spustenie aplikácie je potrebný JavaScript. Údaje sa neodosielajú do cloudu.</noscript><script>(function(){'use strict';const modules={"app.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const navigation_js_1 = require("./modules/navigation.js");
@@ -173,10 +470,13 @@ const apps_js_1 = require("./modules/apps.js");
 const company_register_js_1 = require("./lib/company-register.js");
 const editors_js_1 = require("./modules/editors.js");
 const demo_js_1 = require("./demo.js");
-const routes = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes', 'Cenové ponuky', 'euro'], ['revisions', 'Revízie', 'shield'], ['rs2', 'RS2 revízie', 'shield'], ['spp', 'SPP revízie', 'file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce', 'Zásoby', 'archive'], ['files', 'Súbory / OneDrive', 'upload']];
+const theme_js_1 = require("./lib/theme.js");
+const routes = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes', 'Cenové ponuky', 'euro'], ['revisions', 'Revízie', 'shield'], ['rs2', 'RS2 revízie', 'shield'], ['spp', 'SPP revízie', 'file'], ['doklad', 'Príjmový doklad', 'file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce', 'Zásoby', 'archive'], ['files', 'Súbory / OneDrive', 'upload']];
 let data = (0, domain_js_1.emptyData)(), ready = false, busy = false, editor = null, dirty = false;
 let state = { route: 'home', query: '', filter: '', customerTab: 'customers', selectedCustomer: '', date: (0, calendar_js_1.today)(), month: (0, calendar_js_1.today)().slice(0, 7), calendarMode: 'week', knowledgeTab: 'all', workspace: 'real' };
 const root = document.querySelector('#app');
+(0, theme_js_1.applyTheme)();
+(0, theme_js_1.watchSystemTheme)();
 const dialog = document.querySelector('#editor');
 const toastElement = document.querySelector('#toast');
 let googleBusy = false, googlePending = false;
@@ -218,8 +518,8 @@ function render() {
     sppDirty = false;
     const previousCalendar = document.querySelector('.time-calendar');
     const calendarPosition = previousCalendar ? { top: previousCalendar.scrollTop, left: previousCalendar.scrollLeft, mode: previousCalendar.dataset.mode } : null;
-    const pages = { revisions: () => (0, navigation_js_1.revisionPage)(), home: () => (0, dashboard_js_1.dashboard)(data, state), jobs: () => (0, jobs_js_1.jobsPage)(data, state), customers: () => (0, customers_js_1.customersPage)(data, state), calendar: () => (0, calendar_view_js_1.calendarPage)(data, state), quotes: () => (0, apps_js_1.embeddedApp)('quotes'), rs2: () => (0, apps_js_1.embeddedApp)('rs2'), spp: () => (0, apps_js_1.sppRevisionPage)(), knowledge: () => (0, knowledge_js_1.knowledgePage)(data, state), commerce: () => (0, stocks_js_1.stocksPage)(stockView, state.query, !!(0, cloud_js_1.cloudUser)(), state.workspace === 'demo'), files: () => state.workspace === 'demo' ? '<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>' : (0, cloud_settings_js_1.filesPage)(data, fileQueue.filter(f => f.owner === (0, cloud_js_1.cloudUser)()), fileStatus), settings: () => (0, settings_js_1.settingsPage)(data, state.workspace === 'demo') };
-    root.innerHTML = `<div class="main-shell streamlined-shell ${state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">S</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="top-actions"><span class="save-state"><i></i>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : (navigator.onLine ? 'Uložené v zariadení' : 'Offline · miestne dáta'))}</span>${(0, navigation_js_1.moreNavigation)()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${(0, ui_js_1.button)('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${(0, ui_js_1.icon)('lock')}<span>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : "Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<div class="agenda-shell">${(0, navigation_js_1.mainNavigation)(state.route)}</div><main id="main-content">${(0, navigation_js_1.agendaOptions)(state.route, state.filter)}${(pages[state.route] || pages.home)()}</main><footer class="app-footer"><span>Spektra Servis <b>v${domain_js_1.APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${(0, ui_js_1.e)(routes.find(r => r[0] === state.route)?.[1] || 'Nastavenia')}</span></footer></div>`;
+    const pages = { revisions: () => (0, navigation_js_1.revisionPage)(), home: () => (0, dashboard_js_1.dashboard)(data, state), jobs: () => (0, jobs_js_1.jobsPage)(data, state), customers: () => (0, customers_js_1.customersPage)(data, state), calendar: () => (0, calendar_view_js_1.calendarPage)(data, state), quotes: () => (0, apps_js_1.embeddedApp)('quotes'), rs2: () => (0, apps_js_1.embeddedApp)('rs2'), doklad: () => (0, apps_js_1.embeddedApp)('doklad'), spp: () => (0, apps_js_1.sppRevisionPage)(), knowledge: () => (0, knowledge_js_1.knowledgePage)(data, state), commerce: () => (0, stocks_js_1.stocksPage)(stockView, state.query, !!(0, cloud_js_1.cloudUser)(), state.workspace === 'demo'), files: () => state.workspace === 'demo' ? '<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>' : (0, cloud_settings_js_1.filesPage)(data, fileQueue.filter(f => f.owner === (0, cloud_js_1.cloudUser)()), fileStatus), settings: () => (0, settings_js_1.settingsPage)(data, state.workspace === 'demo') };
+    root.innerHTML = `<div class="main-shell streamlined-shell ${['quotes', 'rs2', 'doklad'].includes(state.route) ? 'spp-shell app-shell' : state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">S</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${(0, navigation_js_1.mainNavigation)(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : (navigator.onLine ? 'Uložené v zariadení' : 'Offline · miestne dáta'))}</span>${(0, navigation_js_1.moreNavigation)()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${(0, ui_js_1.button)('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${(0, ui_js_1.icon)('lock')}<span>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : "Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${state.route === 'jobs' ? '' : (0, navigation_js_1.agendaOptions)(state.route, state.filter)}${(pages[state.route] || pages.home)()}</main><footer class="app-footer"><span>Spektra Servis <b>v${domain_js_1.APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${(0, ui_js_1.e)(routes.find(r => r[0] === state.route)?.[1] || 'Nastavenia')}</span></footer></div>`;
     if ((state.route === 'calendar' || state.route === 'home') && calendarPosition) {
         const grid = document.querySelector('.time-calendar');
         if (grid) {
@@ -227,6 +527,27 @@ function render() {
             grid.scrollLeft = grid.dataset.mode === calendarPosition.mode ? calendarPosition.left : 0;
         }
     }
+    else if (state.route === 'calendar' || state.route === 'home')
+        revealSelectedDay();
+}
+/** On a narrow screen the week is wider than the viewport: bring the selected day and the working morning into view. */
+function revealSelectedDay() {
+    const grid = document.querySelector('.time-calendar');
+    if (!grid)
+        return;
+    const day = grid.querySelector('.time-head .is-selected') || grid.querySelector('.time-head .is-today');
+    const heads = [...grid.querySelectorAll('.time-head button')];
+    if (day && grid.scrollWidth > grid.clientWidth + 4) {
+        // Align to whole columns, keeping the day before the selected one visible for context.
+        const axis = grid.querySelector('.time-head>span')?.offsetWidth || 42;
+        const visible = Math.max(1, Math.floor((grid.clientWidth - axis) / day.offsetWidth));
+        const first = Math.max(0, Math.min(heads.indexOf(day) - 1, heads.length - visible));
+        grid.scrollLeft = Math.max(0, (heads[first]?.offsetLeft || axis) - axis);
+    }
+    const index = day ? heads.indexOf(day) : -1;
+    const events = index < 0 ? [] : [...(grid.querySelectorAll('.time-day')[index]?.querySelectorAll('.time-event') || [])];
+    if (events.length && grid.scrollHeight > grid.clientHeight + 4)
+        grid.scrollTop = Math.max(0, Math.floor((Math.min(...events.map(el => el.offsetTop)) - 36) / 72) * 72);
 }
 (0, manuals_js_1.setManualRefresh)(() => { if (state.route === 'knowledge')
     render(); });
@@ -324,7 +645,7 @@ async function saveEditor(form) {
         next.tips = old ? next.tips.map(x => x.id === old.id ? row : x) : [...next.tips, row];
     }
     if (editor.type === 'settings')
-        next.settings = { technician: s('technician'), company: s('company'), baseAddress: s('baseAddress') };
+        next.settings = { ...next.settings, technician: s('technician'), company: s('company'), baseAddress: s('baseAddress') };
     const continuation = editor.type === 'customer' ? pendingEditor : null;
     const newCustomerId = continuation ? next.customers[next.customers.length - 1]?.id : undefined;
     await commit((0, domain_js_1.validateData)(next), editor.revision);
@@ -552,8 +873,14 @@ async function act(action, el) {
         const job = data.jobs.find(j => j.id === id);
         if (!job)
             throw Error('Zákazka sa nenašla.');
-        await (0, commerce_js_1.openIntegration)(action === 'job-quotes' ? 'quotes' : 'rs2', 'prefill', { job, customer: data.customers.find(c => c.id === job.customerId), device: data.devices.find(d => d.id === job.deviceId) });
-        message('Údaje boli predvyplnené. Dokončite a uložte dokument v otvorenej aplikácii.');
+        const target = action === 'job-quotes' ? 'quotes' : 'rs2';
+        if (dialog.open && !closeEditor())
+            return;
+        nav(target);
+        const frame = document.querySelector(`.module-frame[data-agenda="${target}"]`) || undefined;
+        message(`Otváram ${target === 'quotes' ? 'Cenové ponuky' : 'RS2'} s údajmi zákazky ${job.number}…`);
+        await (0, commerce_js_1.openIntegration)(target, 'prefill', { job, customer: data.customers.find(c => c.id === job.customerId), device: data.devices.find(d => d.id === job.deviceId) }, frame);
+        message('Údaje boli predvyplnené. Dokončite a uložte dokument.');
         return;
     }
     if (action === 'cost-job') {
@@ -613,6 +940,15 @@ async function act(action, el) {
     }
     if (action === 'manual-delete' && state.workspace === 'real')
         return (0, manuals_js_1.deleteManual)(id);
+    if (action === 'set-theme') {
+        (0, theme_js_1.setThemeChoice)((el.dataset.themeChoice || 'auto'));
+        for (const b of document.querySelectorAll('[data-action="set-theme"]')) {
+            const on = b.dataset.themeChoice === el.dataset.themeChoice;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        }
+        return;
+    }
     if (action.startsWith('route-')) {
         if (dialog.open && !closeEditor())
             return;
@@ -958,6 +1294,21 @@ window.addEventListener('message', event => {
     }
     if (event.data.type === 'spp-ready') {
         reply({ type: 'spp-state', customers: data.customers.filter(c => !c.archived), reports: data.sppReports || [], settings: data.settings });
+        return;
+    }
+    if (event.data.type === 'spp-save-profile') {
+        void (async () => {
+            if (state.workspace !== 'real')
+                throw Error('Profil ukladajte vo vlastnom pracovnom priestore.');
+            if (event.data.expectedProfile !== JSON.stringify(data.settings.sppProfile || null))
+                throw Error('Profil bol medzitým zmenený. Skontrolujte aktuálne nastavenia a uložte ho znova.');
+            const next = structuredClone(data);
+            next.settings.sppProfile = { version: 1, values: event.data.values };
+            const clean = (0, domain_js_1.validateData)(next);
+            await commit(clean);
+            reply({ type: 'spp-profile-saved', profile: clean.settings.sppProfile });
+            message('Opakované údaje SPP sú uložené pre ďalšie revízie.');
+        })().catch(error => reply({ type: 'spp-profile-error', message: error instanceof Error ? error.message : 'Profil sa nepodarilo uložiť.' }));
         return;
     }
     if (event.data.type === 'spp-lookup-company') {
@@ -1546,7 +1897,7 @@ function demoData() {
 "domain.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deviceName = exports.isOpen = exports.matches = exports.normalize = exports.customerPhoneKey = exports.stamp = exports.DEVICE_TYPES = exports.STATUSES = exports.KINDS = exports.ZONE = exports.APP_VERSION = void 0;
+exports.deviceName = exports.isOpen = exports.matches = exports.normalize = exports.customerPhoneKey = exports.stamp = exports.SPP_PROFILE_FIELDS = exports.DEVICE_TYPES = exports.STATUSES = exports.KINDS = exports.ZONE = exports.APP_VERSION = void 0;
 exports.emptyData = emptyData;
 exports.sameCustomer = sameCustomer;
 exports.nextNumber = nextNumber;
@@ -1558,6 +1909,7 @@ exports.ZONE = 'Europe/Bratislava';
 exports.KINDS = { servis: 'Servis', revizia: 'Revízia', obhliadka: 'Obhliadka', montaz: 'Montáž' };
 exports.STATUSES = { new: 'Nová', planned: 'Naplánovaná', active: 'Rozpracovaná', parts: 'Čaká na diel', done: 'Dokončená', cancelled: 'Zrušená' };
 exports.DEVICE_TYPES = { gas: 'Plynový kotol', heatpump: 'Tepelné čerpadlo', ac: 'Klimatizácia', ventilation: 'Rekuperácia', stove: 'Plynový sporák', gasline: 'Rozvod plynu', pellet: 'Kotol na biomasu', other: 'Iné' };
+exports.SPP_PROFILE_FIELDS = ['technician', 'certificate', 'employerName', 'employerAuthorization', 'group', 'gas', 'operatingPressure', 'mop', 'dimensions', 'pressureTestType', 'medium', 'pressureMode', 'pressurePreset', 'strengthPressure', 'strengthMinutes', 'tightPressure', 'tightMinutes', 'settlingMinutes', 'procedure', 'procedureArticle', 'instruments', 'strengthGauge', 'strengthGaugeMax', 'strengthGaugeResolution', 'strengthCalibration', 'tightGauge', 'tightGaugeMax', 'tightGaugeResolution', 'tightCalibration', 'signatureMode'];
 const stamp = () => { const now = new Date().toISOString(); return { id: crypto.randomUUID(), createdAt: now, updatedAt: now }; };
 exports.stamp = stamp;
 function emptyData() { return { schemaVersion: 1, revision: 0, customers: [], devices: [], jobs: [], tips: [], settings: { technician: 'Pavol Pastorek', company: 'Spektra Install s.r.o.', baseAddress: 'Hollého 210, Rajec' }, lastBackup: '' }; }
@@ -1623,6 +1975,12 @@ function validateData(input) {
         jobs: arr(root.jobs, 'zákazky', o => ({ ...base(o), ...(o.googleEvent === undefined ? {} : { googleEvent: { calendarId: str(obj(o.googleEvent, 'Google väzba').calendarId, 'Google kalendár', 1024), eventId: str(obj(o.googleEvent, 'Google väzba').eventId, 'Google udalosť', 1024) } }), ...(o.customerNotifications === undefined ? {} : { customerNotifications: bool(o.customerNotifications, 'upozornenia zákazníkovi') }), ...(o.costing === undefined ? {} : { costing: (0, commerce_js_1.validateLines)(o.costing) }), number: str(o.number, 'číslo zákazky', 40), customerId: str(o.customerId, 'zákazník', 80), deviceId: str(o.deviceId, 'zariadenie', 80), title: str(o.title, 'názov', 200), kind: choice(o.kind, Object.keys(exports.KINDS), 'druh práce'), status: choice(o.status, Object.keys(exports.STATUSES), 'stav zákazky'), start: str(o.start, 'začiatok', 40), duration: num(o.duration, 'dĺžka', 5, 1440), address: str(o.address, 'adresa', 400), issue: str(o.issue, 'problém'), resolution: str(o.resolution, 'riešenie'), result: choice(o.result, ['pending', 'ok', 'fail'], 'technický výsledok'), payment: choice(o.payment, ['unpaid', 'paid'], 'úhrada'), amount: o.amount === null ? null : num(o.amount, 'suma', 0, 1000000), version: num(o.version, 'verzia udalosti', 0, Number.MAX_SAFE_INTEGER) })),
         tips: arr(root.tips, 'poradňa', o => ({ ...base(o), title: str(o.title, 'názov', 200), category: choice(o.category, ['fault', 'tip', 'regulation'], 'kategória rady'), manufacturer: str(o.manufacturer, 'výrobca', 120), model: str(o.model, 'model', 160), code: str(o.code, 'kód', 80), symptoms: str(o.symptoms, 'prejav'), solution: str(o.solution, 'riešenie'), source: str(o.source, 'zdroj', 2000), verification: choice(o.verification, ['draft', 'field', 'manufacturer'], 'overenie'), verifiedAt: date(o.verifiedAt, 'dátum overenia'), jobId: str(o.jobId, 'odkaz na zákazku', 80) }))
     };
+    if (settings.sppProfile !== undefined) {
+        const profile = obj(settings.sppProfile, 'profil SPP'), values = obj(profile.values, 'hodnoty profilu SPP');
+        if (profile.version !== 1 || Object.keys(values).some(k => !exports.SPP_PROFILE_FIELDS.includes(k)))
+            return fail('profil SPP');
+        data.settings.sppProfile = { version: 1, values: Object.fromEntries(Object.entries(values).map(([key, value]) => [key, str(value, 'profil SPP: ' + key, 2500)])) };
+    }
     if (!Number.isInteger(data.revision))
         return fail('verzia dát');
     if (root.attachments !== undefined)
@@ -2207,27 +2565,40 @@ function totals(lines) {
     const cost = (costs + 50000n) / 100000n, known = lines.every(l => l.cost !== null);
     return { net: Number(net) / 100, vat: Number(vat) / 100, gross: Number(net + vat) / 100, cost: known ? Number(cost) / 100 : null, profit: known ? Number(net - cost) / 100 : null };
 }
-exports.APPS = { quotes: 'https://cenov-ponuky.vercel.app/mobile-v4/app.html', rs2: 'https://rs-2-peach.vercel.app/' };
-function openIntegration(target, operation, payload) {
+exports.APPS = { quotes: 'https://cenov-ponuky.vercel.app/mobile-v4/app.html', rs2: 'https://rs-2-peach.vercel.app/', doklad: 'https://prijmovy-listok.vercel.app/' };
+/**
+ * Explicit, one-use handoff to Cenové ponuky / RS2. With a frame the application opens inside
+ * Spektra (same screen, same menu); without one it opens in a new window as before.
+ */
+function openIntegration(target, operation, payload, frame) {
     const nonce = crypto.randomUUID(), url = new URL(exports.APPS[target]);
     url.searchParams.set('spektraBridge', nonce);
-    const popup = window.open(url.href, 'spektra-' + nonce, 'popup=false');
-    if (!popup)
-        return Promise.reject(Error('Povoľte otvorenie nového okna pre prepojenie aplikácií.'));
+    let peer;
+    if (frame) {
+        url.searchParams.set('spektra', '1');
+        url.searchParams.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+        frame.src = url.href;
+        peer = frame.contentWindow;
+    }
+    else
+        peer = window.open(url.href, 'spektra-' + nonce, 'popup=false');
+    if (!peer)
+        return Promise.reject(Error(frame ? 'Aplikáciu sa nepodarilo otvoriť.' : 'Povoľte otvorenie nového okna pre prepojenie aplikácií.'));
+    const closed = () => frame ? !frame.isConnected : peer.closed;
     return new Promise((resolve, reject) => {
         let sent = false;
         const cleanup = () => { clearTimeout(timeout); clearInterval(poll); window.removeEventListener('message', receive); };
         const timeout = setTimeout(() => { cleanup(); reject(Error('Prepojenie vypršalo. Prihláste sa v otvorenej aplikácii a skúste prenos znova.')); }, 300000);
-        const poll = setInterval(() => { if (popup.closed) {
+        const poll = setInterval(() => { if (closed()) {
             cleanup();
-            reject(Error('Okno prepojenia bolo zatvorené.'));
+            reject(Error(frame ? 'Prenos bol prerušený odchodom z aplikácie.' : 'Okno prepojenia bolo zatvorené.'));
         } }, 1000);
         function receive(event) {
-            if (event.origin !== url.origin || event.source !== popup || event.data?.nonce !== nonce)
+            if (event.origin !== url.origin || event.source !== (frame ? frame.contentWindow : peer) || event.data?.nonce !== nonce)
                 return;
             if (event.data.type === 'spektra-ready' && !sent) {
                 sent = true;
-                popup.postMessage({ type: 'spektra-request', nonce, operation, payload }, url.origin);
+                event.source.postMessage({ type: 'spektra-request', nonce, operation, payload }, url.origin);
             }
             if (event.data.type === 'spektra-result') {
                 cleanup();
@@ -3094,16 +3465,84 @@ const initialBase = () => (0, domain_js_1.emptyData)();
 exports.initialBase = initialBase;
 
 },
+"lib/theme.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.THEME_LABELS = void 0;
+exports.themeChoice = themeChoice;
+exports.resolvedTheme = resolvedTheme;
+exports.applyTheme = applyTheme;
+exports.setThemeChoice = setThemeChoice;
+exports.watchSystemTheme = watchSystemTheme;
+const KEY = 'spektra-theme';
+exports.THEME_LABELS = { auto: 'Podľa systému', light: 'Svetlý', dark: 'Tmavý' };
+function themeChoice() {
+    try {
+        const v = localStorage.getItem(KEY);
+        return v === 'light' || v === 'dark' ? v : 'auto';
+    }
+    catch {
+        return 'auto';
+    }
+}
+function resolvedTheme(choice = themeChoice()) {
+    if (choice !== 'auto')
+        return choice;
+    try {
+        return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    catch {
+        return 'light';
+    }
+}
+/** Nastaví vzhľad tejto stránky a pošle ho vloženým agendám (Ponuky, RS2, SPP, Príjmový doklad). */
+function applyTheme(choice = themeChoice()) {
+    const theme = resolvedTheme(choice);
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#1c2225' : '#c20000');
+    for (const frame of document.querySelectorAll('iframe.module-frame')) {
+        try {
+            const origin = new URL(frame.src, location.href).origin;
+            frame.contentWindow?.postMessage({ type: 'spektra-theme', theme }, origin === 'null' ? '*' : origin);
+        }
+        catch { /* rámec sa ešte načítava */ }
+    }
+    return theme;
+}
+function setThemeChoice(choice) {
+    try {
+        if (choice === 'auto')
+            localStorage.removeItem(KEY);
+        else
+            localStorage.setItem(KEY, choice);
+    }
+    catch { /* súkromný režim: platí do zatvorenia */ }
+    applyTheme(choice);
+}
+function watchSystemTheme() {
+    try {
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (themeChoice() === 'auto')
+            applyTheme(); });
+    }
+    catch { /* starý prehliadač */ }
+}
+
+},
 "modules/apps.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.embeddedUrl = embeddedUrl;
 exports.embeddedApp = embeddedApp;
 exports.sppRevisionPage = sppRevisionPage;
 const commerce_js_1 = require("../lib/commerce.js");
 const ui_js_1 = require("../ui.js");
+const theme_js_1 = require("../lib/theme.js");
+const TITLES = { quotes: 'Cenové ponuky', rs2: 'RS2 – revízne správy', doklad: 'Príjmový doklad' };
+/** Address of an embedded application in Spektra mode: it then uses the shared theme and hides its own header. */
+function embeddedUrl(kind) { const url = new URL(commerce_js_1.APPS[kind]); url.searchParams.set('spektra', '1'); url.searchParams.set('theme', (0, theme_js_1.resolvedTheme)()); return url.href; }
 function embeddedApp(kind) {
-    const title = kind === 'quotes' ? 'Cenové ponuky' : 'RS2 – revízne správy';
-    return (0, ui_js_1.heading)('SPEKTRA · JEDNA APLIKÁCIA', title, kind === 'quotes' ? 'Tvorba ponúk, obhliadky a PDF dokumenty.' : 'Revízne správy a spoločný adresár zákazníkov.') + `<section class="panel app-module"><div class="module-bar"><strong>${(0, ui_js_1.e)(title)}</strong><a class="btn secondary" href="${(0, ui_js_1.e)(commerce_js_1.APPS[kind])}" target="_blank" rel="noopener noreferrer">Otvoriť na celej obrazovke</a></div><iframe class="module-frame" data-agenda="${kind}" src="${(0, ui_js_1.e)(commerce_js_1.APPS[kind])}" title="${(0, ui_js_1.e)(title)}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`;
+    const title = TITLES[kind];
+    return `<section class="panel app-module"><div class="module-bar"><strong>${(0, ui_js_1.e)(title)}</strong><a class="btn ghost module-open" href="${(0, ui_js_1.e)(commerce_js_1.APPS[kind])}" target="_blank" rel="noopener noreferrer" title="Otvoriť na celej obrazovke">${(0, ui_js_1.icon)('external')}<span>Celá obrazovka</span></a></div><iframe class="module-frame" data-agenda="${kind}" src="${(0, ui_js_1.e)(embeddedUrl(kind))}" title="${(0, ui_js_1.e)(title)}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`;
 }
 function sppRevisionPage() {
     return `<section class="panel app-module"><iframe class="module-frame spp-frame" src="./spp-app.html" title="SPP – revízne správy" loading="eager" referrerpolicy="same-origin"></iframe></section>`;
@@ -3262,7 +3701,7 @@ function customersPage(data, state) {
     const devices = data.devices.filter(d => (state.filter === 'archived' ? d.archived : !d.archived) && (0, domain_js_1.matches)([d.manufacturer, d.model, d.serial, data.customers.find(c => c.id === d.customerId)?.name].join(' '), state.query));
     return (0, ui_js_1.heading)('VAŠA DATABÁZA', 'Adresár', 'Jedna karta zákazníka. Všetky jeho zariadenia a zásahy.', (0, ui_js_1.button)(isDevices ? 'Pridať zariadenie' : 'Pridať zákazníka', isDevices ? 'new-device' : 'new-customer', 'plus', 'btn primary')) +
         `<div class="tabs"><button data-action="customer-tab" data-tab="customers" class="${!isDevices ? 'active' : ''}">Zákazníci <span>${data.customers.filter(c => !c.archived).length}</span></button><button data-action="customer-tab" data-tab="devices" class="${isDevices ? 'active' : ''}">Zariadenia <span>${data.devices.filter(d => !d.archived).length}</span></button></div><div class="toolbar">${(0, ui_js_1.searchBox)(state.query, isDevices ? 'Výrobca, model, výrobné číslo…' : 'Meno, firma, adresa, telefón…')}<label class="filter-label">Zobrazenie<select id="customer-filter"><option value="">Aktívne</option><option value="archived" ${state.filter === 'archived' ? 'selected' : ''}>Archivované</option></select></label></div>
-  <div class="customer-grid">${isDevices ? devices.map(d => { const c = data.customers.find(c => c.id === d.customerId); return `<article class="panel customer-card"><div class="customer-top"><div class="square-icon">${(0, ui_js_1.icon)('device')}</div><span class="tiny muted">${(0, ui_js_1.e)(domain_js_1.DEVICE_TYPES[d.type])}</span></div><h2>${(0, ui_js_1.e)((0, domain_js_1.deviceName)(d))}</h2><p class="muted">${(0, ui_js_1.e)(c?.name || c?.company || '')}</p><dl class="detail-list"><dt>Výrobné číslo</dt><dd>${(0, ui_js_1.e)(d.serial || 'Neuvedené')}</dd><dt>Ďalší servis</dt><dd>${d.nextService ? (0, ui_js_1.e)((0, calendar_js_1.dateLabel)(d.nextService)) : 'Nenastavený'}</dd></dl><div class="card-actions">${(0, ui_js_1.button)('Upraviť', 'edit-device', 'edit', 'btn ghost', `data-id="${(0, ui_js_1.e)(d.id)}"`)}${!d.archived ? (0, ui_js_1.button)('Naplánovať', 'job-for-device', 'calendar', 'btn secondary', `data-id="${(0, ui_js_1.e)(d.id)}"`) : ''}</div></article>`; }).join('') || (0, ui_js_1.empty)('Zariadenia ešte nie sú pridané', 'Najskôr pridajte zákazníka, potom jeho kotol alebo tepelné čerpadlo.', (0, ui_js_1.button)('Pridať zariadenie', 'new-device', 'plus'), 'device') : customers.map(c => `<article class="panel customer-card"><div class="customer-top"><div class="initials">${(0, ui_js_1.e)((c.name || c.company).split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase())}</div><span class="tag">${data.devices.filter(d => d.customerId === c.id && !d.archived).length} zariadení</span></div><h2>${(0, ui_js_1.e)(c.name || c.company)}</h2><p class="muted">${(0, ui_js_1.e)(c.name && c.company ? c.company : 'Zákazník Spektra')}</p><div class="contact-line">${(0, ui_js_1.icon)('pin')}<span>${(0, ui_js_1.e)(c.address || 'Adresa neuvedená')}</span></div><div class="contact-line">${(0, ui_js_1.icon)('phone')}${c.phone && /^[+\d\s()-]+$/.test(c.phone) ? `<a href="tel:${(0, ui_js_1.e)(c.phone.replace(/[^+\d]/g, ''))}">${(0, ui_js_1.e)(c.phone)}</a>` : (0, ui_js_1.e)(c.phone || 'Telefón neuvedený')}</div><div class="card-actions">${(0, ui_js_1.button)('Detail', 'edit-customer', 'edit', 'btn ghost', `data-id="${(0, ui_js_1.e)(c.id)}"`)}${(0, ui_js_1.button)('História', 'customer-history', 'jobs', 'btn secondary', `data-id="${(0, ui_js_1.e)(c.id)}"`)}</div></article>`).join('') || (0, ui_js_1.empty)('Vaša databáza začína tu', 'Zákazníka uložíte raz. Pri ďalšom servise jeho údaje znovu nepíšete.', (0, ui_js_1.button)('Prvý zákazník', 'new-customer', 'plus'), 'customers')}</div>`;
+  <div class="customer-grid">${isDevices ? devices.map(d => { const c = data.customers.find(c => c.id === d.customerId); return `<article class="panel customer-card"><div class="customer-top"><div class="square-icon">${(0, ui_js_1.icon)('device')}</div><span class="tiny muted">${(0, ui_js_1.e)(domain_js_1.DEVICE_TYPES[d.type])}</span></div><h2>${(0, ui_js_1.e)((0, domain_js_1.deviceName)(d))}</h2><p class="muted">${(0, ui_js_1.e)(c?.name || c?.company || '')}</p><dl class="detail-list"><dt>Výrobné číslo</dt><dd>${(0, ui_js_1.e)(d.serial || 'Neuvedené')}</dd><dt>Ďalší servis</dt><dd>${d.nextService ? (0, ui_js_1.e)((0, calendar_js_1.dateLabel)(d.nextService)) : 'Nenastavený'}</dd></dl><div class="card-actions">${(0, ui_js_1.button)('Upraviť', 'edit-device', 'edit', 'btn ghost', `data-id="${(0, ui_js_1.e)(d.id)}"`)}${!d.archived ? (0, ui_js_1.button)('Naplánovať', 'job-for-device', 'calendar', 'btn secondary', `data-id="${(0, ui_js_1.e)(d.id)}"`) : ''}</div></article>`; }).join('') || (0, ui_js_1.empty)('Zariadenia ešte nie sú pridané', 'Najskôr pridajte zákazníka, potom jeho kotol alebo tepelné čerpadlo.', (0, ui_js_1.button)('Pridať zariadenie', 'new-device', 'plus'), 'device') : customers.map(c => `<article class="panel customer-card"><div class="customer-top"><div class="initials">${(0, ui_js_1.e)((c.name || c.company).split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase())}</div><span class="tag">${data.devices.filter(d => d.customerId === c.id && !d.archived).length} zariadení</span></div><h2>${(0, ui_js_1.e)(c.name || c.company)}</h2><p class="muted">${(0, ui_js_1.e)(c.name && c.company ? c.company : 'Zákazník Spektra')}</p><div class="contact-line">${(0, ui_js_1.icon)('pin')}${c.address ? `<a href="${(0, ui_js_1.e)((0, ui_js_1.mapsHref)(c.address))}" target="_blank" rel="noopener noreferrer">${(0, ui_js_1.e)(c.address)}</a>` : '<span>Adresa neuvedená</span>'}</div><div class="contact-line">${(0, ui_js_1.icon)('phone')}${c.phone && /^[+\d\s()-]+$/.test(c.phone) ? `<a href="tel:${(0, ui_js_1.e)(c.phone.replace(/[^+\d]/g, ''))}">${(0, ui_js_1.e)(c.phone)}</a>` : (0, ui_js_1.e)(c.phone || 'Telefón neuvedený')}</div><div class="card-actions">${(0, ui_js_1.button)('Detail', 'edit-customer', 'edit', 'btn ghost', `data-id="${(0, ui_js_1.e)(c.id)}"`)}${(0, ui_js_1.button)('História', 'customer-history', 'jobs', 'btn secondary', `data-id="${(0, ui_js_1.e)(c.id)}"`)}</div></article>`).join('') || (0, ui_js_1.empty)('Vaša databáza začína tu', 'Zákazníka uložíte raz. Pri ďalšom servise jeho údaje znovu nepíšete.', (0, ui_js_1.button)('Prvý zákazník', 'new-customer', 'plus'), 'customers')}</div>`;
 }
 
 },
@@ -3372,14 +3811,34 @@ function googleSettings(demo) {
 "modules/jobs.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.groupJobs = groupJobs;
 exports.jobsPage = jobsPage;
 const domain_js_1 = require("../domain.js");
 const ui_js_1 = require("../ui.js");
+const calendar_js_1 = require("../lib/calendar.js");
+const navigation_js_1 = require("./navigation.js");
+const isOpen = (j) => !['done', 'cancelled'].includes(j.status);
+/** Splits jobs into what a technician needs first: today, upcoming, unscheduled, then history. */
+function groupJobs(list, day = (0, calendar_js_1.today)()) {
+    const dayOf = (j) => (j.start ? (0, calendar_js_1.localDate)(j.start).slice(0, 10) : '');
+    const byStart = (a, b) => a.start.localeCompare(b.start);
+    const todayJobs = list.filter(j => dayOf(j) === day).sort(byStart);
+    const upcoming = list.filter(j => dayOf(j) > day).sort(byStart);
+    const unscheduled = list.filter(j => !j.start).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const past = list.filter(j => j.start && dayOf(j) < day).sort((a, b) => b.start.localeCompare(a.start));
+    const pastOpen = past.filter(isOpen), pastDone = past.filter(j => !isOpen(j));
+    return [['Po termíne, stále otvorené', pastOpen], ['Dnes', todayJobs], ['Nadchádzajúce', upcoming], ['Bez termínu', unscheduled], ['Staršie', pastDone]].filter(([, jobs]) => jobs.length);
+}
 function jobsPage(data, state) {
-    const list = data.jobs.filter(j => (!state.filter || (state.filter === 'open' ? !['done', 'cancelled'].includes(j.status) : j.status === state.filter)) && (!state.selectedCustomer || j.customerId === state.selectedCustomer) && (0, domain_js_1.matches)([j.number, j.title, j.address, data.customers.find(c => c.id === j.customerId)?.name, (0, domain_js_1.deviceName)(data.devices.find(d => d.id === j.deviceId))].join(' '), state.query)).sort((a, b) => (b.start || b.updatedAt).localeCompare(a.start || a.updatedAt));
+    const ofCustomer = data.jobs.filter(j => !state.selectedCustomer || j.customerId === state.selectedCustomer);
+    const found = ofCustomer.filter(j => (0, domain_js_1.matches)([j.number, j.title, j.address, data.customers.find(c => c.id === j.customerId)?.name, (0, domain_js_1.deviceName)(data.devices.find(d => d.id === j.deviceId))].join(' '), state.query));
+    const list = found.filter(j => !state.filter || (state.filter === 'open' ? isOpen(j) : j.status === state.filter));
+    const counts = { open: found.filter(isOpen).length, done: found.filter(j => j.status === 'done').length, all: found.length };
+    const groups = groupJobs(list);
+    const customer = data.customers.find(c => c.id === state.selectedCustomer);
     return (0, ui_js_1.heading)('SERVIS A REVÍZIE', 'Zákazky', 'Od prvého dopytu po dokončený výjazd.', (0, ui_js_1.button)('Nová zákazka', 'new-job', 'plus', 'btn primary')) +
-        `<div class="toolbar">${(0, ui_js_1.searchBox)(state.query, 'Zákazka, zákazník, zariadenie…')}<label class="filter-label">Stav<select id="job-filter"><option value="">Všetky zákazky</option><option value="open" ${state.filter === 'open' ? 'selected' : ''}>Otvorené</option>${Object.entries(domain_js_1.STATUSES).map(([id, label]) => `<option value="${id}" ${state.filter === id ? 'selected' : ''}>${(0, ui_js_1.e)(label)}</option>`).join('')}</select></label><span class="count">${list.length} záznamov</span></div>${state.selectedCustomer ? `<div class="inline-note">Zobrazená história vybraného zákazníka. ${(0, ui_js_1.button)('Zrušiť výber', 'clear-customer', '', 'btn ghost')}</div>` : ''}
-  <section class="panel jobs-panel">${list.length ? list.map(j => (0, ui_js_1.jobCard)(j, data)).join('') : (0, ui_js_1.empty)('Zatiaľ tu nie sú zákazky', 'Začnite zákazníkom a priraďte mu zariadenie alebo výjazd.', (0, ui_js_1.button)('Vytvoriť zákazku', 'new-job', 'plus'))}</section>`;
+        `${state.selectedCustomer ? `<div class="inline-note customer-filter-note">História zákazníka <strong>${(0, ui_js_1.e)(customer?.name || customer?.company || '')}</strong>. ${(0, ui_js_1.button)('Zobraziť všetky zákazky', 'clear-customer', '', 'btn ghost')}</div>` : ''}${(0, navigation_js_1.jobFilterChips)(state.filter, counts)}<div class="toolbar">${(0, ui_js_1.searchBox)(state.query, 'Zákazka, zákazník, zariadenie…')}<label class="filter-label">Stav<select id="job-filter"><option value="">Všetky zákazky</option><option value="open" ${state.filter === 'open' ? 'selected' : ''}>Otvorené</option>${Object.entries(domain_js_1.STATUSES).map(([id, label]) => `<option value="${id}" ${state.filter === id ? 'selected' : ''}>${(0, ui_js_1.e)(label)}</option>`).join('')}</select></label><span class="count">${list.length} záznamov</span></div>
+  ${list.length ? groups.map(([title, jobs]) => `<section class="panel jobs-panel job-group"><h2 class="job-group-title">${(0, ui_js_1.e)(title)} <span>${jobs.length}</span></h2>${jobs.map(j => (0, ui_js_1.jobCard)(j, data)).join('')}</section>`).join('') : `<section class="panel jobs-panel">${data.jobs.length ? (0, ui_js_1.empty)('Nič nezodpovedá filtru', 'Skúste iný stav alebo zmeňte hľadaný text.', (0, ui_js_1.button)('Zobraziť všetky', 'jobs-view', '', 'btn secondary', 'data-filter=""')) : (0, ui_js_1.empty)('Zatiaľ tu nie sú zákazky', 'Začnite zákazníkom a priraďte mu zariadenie alebo výjazd.', (0, ui_js_1.button)('Vytvoriť zákazku', 'new-job', 'plus'))}</section>`}`;
 }
 
 },
@@ -3404,6 +3863,39 @@ function knowledgePage(data, state) {
 },
 "modules/manuals.js":function(require,module,exports){
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.setManualRefresh = setManualRefresh;
 exports.refreshManuals = refreshManuals;
@@ -3499,7 +3991,7 @@ async function uploadManual(form) {
         if (manuals.some(m => m.id === id))
             throw new Error('Tento PDF súbor už v knižnici je.');
         const moduleUrl = new URL('./vendor/pdf.mjs', location.href).href;
-        const pdfjs = await Promise.resolve(`${moduleUrl}`).then(s => require(s));
+        const pdfjs = await Promise.resolve(`${moduleUrl}`).then(s => __importStar(require(s)));
         pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.mjs', location.href).href;
         task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, useSystemFonts: true, standardFontDataUrl: new URL('./vendor/standard_fonts/', location.href).href, cMapUrl: new URL('./vendor/cmaps/', location.href).href, cMapPacked: true });
         const pdf = await task.promise;
@@ -3545,25 +4037,42 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MAIN_AGENDAS = void 0;
 exports.mainNavigation = mainNavigation;
 exports.moreNavigation = moreNavigation;
+exports.themeSwitch = themeSwitch;
 exports.revisionPage = revisionPage;
 exports.agendaOptions = agendaOptions;
+exports.jobFilterChips = jobFilterChips;
 const ui_js_1 = require("../ui.js");
-exports.MAIN_AGENDAS = [['jobs', 'Zákazky', 'Priebeh práce a dokumenty', 'jobs'], ['calendar', 'Kalendár', 'Termíny a výjazdy', 'calendar'], ['quotes', 'Cenové ponuky', 'Ponuky a kalkulácie', 'euro'], ['customers', 'Adresár', 'Zákazníci a zariadenia', 'customers'], ['commerce', 'Zásoby', 'Materiál a sklad', 'archive']];
+const theme_js_1 = require("../lib/theme.js");
+exports.MAIN_AGENDAS = [['jobs', 'Zákazky', 'Priebeh práce a dokumenty', 'jobs'], ['calendar', 'Kalendár', 'Termíny a výjazdy', 'calendar'], ['quotes', 'Cenové ponuky', 'Ponuky a kalkulácie', 'euro'], ['revisions', 'Revízie', 'RS2 a SPP správy', 'shield'], ['customers', 'Adresár', 'Zákazníci a zariadenia', 'customers']];
+/** Routes that belong to a main agenda, so the agenda stays highlighted inside its sub-pages. */
+const AGENDA_OF = { home: 'calendar', rs2: 'revisions', spp: 'revisions' };
+/** Short labels for the mobile bottom tab bar, where five full names do not fit. */
+const SHORT_LABELS = { jobs: 'Zákazky', calendar: 'Kalendár', quotes: 'Ponuky', revisions: 'Revízie', customers: 'Adresár' };
 function mainNavigation(route) {
-    return `<nav class="agenda-nav" aria-label="Hlavné agendy">${exports.MAIN_AGENDAS.map(([id, label, hint, symbol]) => `<button type="button" data-action="route-${id}" class="agenda-button ${(route === id || (id === 'calendar' && route === 'home')) ? 'selected' : ''}" ${(route === id || (id === 'calendar' && route === 'home')) ? 'aria-current="page"' : ''}>${(0, ui_js_1.icon)(symbol)}<span><strong>${label}</strong><small>${hint}</small></span></button>`).join('')}</nav>`;
+    return `<nav class="agenda-nav" aria-label="Hlavné agendy">${exports.MAIN_AGENDAS.map(([id, label, hint, symbol]) => `<button type="button" data-action="route-${id}" title="${(0, ui_js_1.e)(hint)}" class="agenda-button ${(AGENDA_OF[route] || route) === id ? 'selected' : ''}" ${(AGENDA_OF[route] || route) === id ? 'aria-current="page"' : ''}>${(0, ui_js_1.icon)(symbol)}<span><strong>${label}</strong><em class="nav-short" aria-hidden="true">${SHORT_LABELS[id] || label}</em><small>${hint}</small></span></button>`).join('')}</nav>`;
 }
 function moreNavigation() {
-    return `<details class="more-navigation"><summary>${(0, ui_js_1.icon)('menu')} Viac</summary><nav aria-label="Ďalšie možnosti">${(0, ui_js_1.button)('Knižnica znalostí', 'route-knowledge', 'knowledge')}${(0, ui_js_1.button)('Súbory / OneDrive', 'route-files', 'upload')}${(0, ui_js_1.button)('Synchronizácia a zálohy', 'route-settings', 'settings')}${(0, ui_js_1.button)('Inštalovať aplikáciu', 'install', 'download')}</nav></details>`;
+    return `<details class="more-navigation"><summary aria-label="Ďalšie možnosti">${(0, ui_js_1.icon)('menu')}<span class="more-label">Viac</span></summary><nav aria-label="Ďalšie možnosti">${(0, ui_js_1.button)('Príjmový doklad', 'route-doklad', 'file')}${(0, ui_js_1.button)('Zásoby', 'route-commerce', 'archive')}${(0, ui_js_1.button)('Knižnica znalostí', 'route-knowledge', 'knowledge')}${(0, ui_js_1.button)('Súbory / OneDrive', 'route-files', 'upload')}${(0, ui_js_1.button)('Synchronizácia a zálohy', 'route-settings', 'settings')}${(0, ui_js_1.button)('Inštalovať aplikáciu', 'install', 'download')}${themeSwitch()}</nav></details>`;
+}
+/** Prepínač vzhľadu; platí pre Spektru aj vložené agendy. */
+function themeSwitch(current = (0, theme_js_1.themeChoice)()) {
+    return `<div class="theme-switch" role="group" aria-label="Vzhľad aplikácie"><span>Vzhľad</span>${['light', 'dark', 'auto'].map(v => `<button type="button" data-action="set-theme" data-theme-choice="${v}" aria-pressed="${v === current}" class="${v === current ? 'active' : ''}">${(0, ui_js_1.e)(theme_js_1.THEME_LABELS[v])}</button>`).join('')}</div>`;
 }
 function revisionPage() {
-    return `<div class="page-heading"><div><div class="eyebrow">REVÍZIE</div><h1>Vyberte revíziu</h1><p>Otvorte príslušnú agendu a pokračujte vo svojich správach.</p></div></div><div class="agenda-choices">${(0, ui_js_1.button)('RS2 – revízne správy', 'route-rs2', 'shield', 'agenda-choice')}${(0, ui_js_1.button)('SPP – plyn a tlakové skúšky', 'route-spp', 'file', 'agenda-choice')}</div>`;
+    const choice = (route, symbol, title, text) => `<button type="button" class="agenda-choice" data-action="route-${route}"><span class="choice-icon">${(0, ui_js_1.icon)(symbol)}</span><span><strong>${title}</strong><small>${text}</small></span>${(0, ui_js_1.icon)('right', 'choice-arrow')}</button>`;
+    return `<div class="page-heading"><div><div class="eyebrow">REVÍZIE</div><h1>Revízie</h1><p>Vyberte druh správy. Údaje zákazníka sa preberajú z adresára.</p></div></div><div class="agenda-choices">${choice('rs2', 'shield', 'RS2 – revízne správy', 'Kotly, komíny a vyhradené technické zariadenia')}${choice('spp', 'file', 'SPP – plyn a tlakové skúšky', 'Plynové zariadenia, meranie a tlakové skúšky')}</div>`;
 }
 function agendaOptions(route, filter) {
     if (route === 'jobs')
-        return `<nav class="agenda-options" aria-label="Možnosti zákaziek">${[['open', 'Rozpracované'], ['done', 'Dokončené'], ['', 'Všetky']].map(([value, label]) => (0, ui_js_1.button)(label, 'jobs-view', '', 'btn ' + (value === filter ? 'primary' : 'secondary'), `data-filter="${(0, ui_js_1.e)(value)}"`)).join('')}${(0, ui_js_1.button)('Revízie RS2 / SPP', 'route-revisions', 'shield')}</nav>`;
+        return jobFilterChips(filter);
     if (['revisions', 'rs2', 'spp'].includes(route))
-        return `<nav class="agenda-options" aria-label="Revízne agendy">${(0, ui_js_1.button)('Výber revízie', 'route-revisions', 'shield')}${(0, ui_js_1.button)('RS2', 'route-rs2')}${(0, ui_js_1.button)('SPP', 'route-spp')}</nav>`;
+        return `<nav class="agenda-options" aria-label="Revízne agendy">${[['revisions', 'Revízie', 'shield'], ['rs2', 'RS2', ''], ['spp', 'SPP', '']].map(([id, label, symbol]) => (0, ui_js_1.button)(label, 'route-' + id, symbol, 'btn ' + (route === id ? 'primary' : 'secondary'), route === id ? 'aria-current="page"' : '')).join('')}</nav>`;
     return '';
+}
+/** Status chips for the job list; counts are optional so navigation stays data-free. */
+function jobFilterChips(filter, counts = {}) {
+    const chips = [['open', 'Otvorené', counts.open], ['done', 'Dokončené', counts.done], ['', 'Všetky', counts.all]];
+    return `<nav class="agenda-options job-chips" aria-label="Filter zákaziek">${chips.map(([value, label, count]) => `<button type="button" class="chip ${value === filter ? 'active' : ''}" data-action="jobs-view" data-filter="${(0, ui_js_1.e)(value)}" aria-pressed="${value === filter}"><span>${(0, ui_js_1.e)(label)}</span>${count === undefined ? '' : `<b>${count}</b>`}</button>`).join('')}</nav>`;
 }
 
 },
@@ -3634,8 +4143,9 @@ function stockCategoryControls(view) {
 "ui.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.select = exports.area = exports.field = exports.money = exports.searchBox = exports.empty = exports.heading = exports.badge = exports.icon = exports.e = void 0;
+exports.select = exports.area = exports.field = exports.mapsHref = exports.money = exports.searchBox = exports.empty = exports.heading = exports.badge = exports.icon = exports.e = void 0;
 exports.button = button;
+exports.jobActions = jobActions;
 exports.jobCard = jobCard;
 const domain_js_1 = require("./domain.js");
 const calendar_js_1 = require("./lib/calendar.js");
@@ -3663,6 +4173,7 @@ const paths = {
     external: '<path d="M14 3h7v7M21 3 10 14M11 5H4v16h16v-7"/>', archive: '<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v13h14V8M9 12h6"/>',
     bell: '<path d="M6 9a6 6 0 0 1 12 0v7l2 3H4l2-3V9M9 22h6"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
     euro: '<path d="M18 5a8 8 0 1 0 0 14M3 10h11M3 14h10"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',
     lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'
 };
 const icon = (name, cls = '') => `<svg class="icon ${(0, exports.e)(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.tool}</svg>`;
@@ -3678,10 +4189,22 @@ const searchBox = (value, placeholder) => `<div class="search-field">${(0, expor
 exports.searchBox = searchBox;
 const money = (v) => v === null ? '—' : new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v);
 exports.money = money;
+const telHref = (phone) => (phone && /^[+\d\s()/-]+$/.test(phone) ? 'tel:' + phone.replace(/[^+\d]/g, '') : '');
+const mapsHref = (address) => (address.trim() ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(address.trim()) : '');
+exports.mapsHref = mapsHref;
+/** Field shortcuts shown on a job: call the customer, navigate to the site, open a quote. */
+function jobActions(job, data) {
+    if (job.id.startsWith('google_'))
+        return '';
+    const customer = data.customers.find(c => c.id === job.customerId);
+    const tel = telHref(customer?.phone || ''), map = (0, exports.mapsHref)(job.address || customer?.address || '');
+    const link = (href, symbol, label, external = false) => href ? `<a class="quick-action" href="${(0, exports.e)(href)}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>${(0, exports.icon)(symbol)}<span>${label}</span></a>` : '';
+    return `<div class="quick-actions">${link(tel, 'phone', 'Volať')}${link(map, 'pin', 'Navigovať', true)}<button type="button" class="quick-action" data-action="job-quotes" data-id="${(0, exports.e)(job.id)}">${(0, exports.icon)('euro')}<span>Ponuka</span></button><button type="button" class="quick-action" data-action="edit-job" data-id="${(0, exports.e)(job.id)}">${(0, exports.icon)('edit')}<span>Detail</span></button></div>`;
+}
 function jobCard(job, data, compact = false) {
     const customer = data.customers.find(c => c.id === job.customerId), device = data.devices.find(d => d.id === job.deviceId);
     const conflict = (0, calendar_js_1.conflicts)(job, data.jobs).length > 0;
-    return `<article class="job-card ${compact ? 'compact' : ''}"><div class="job-symbol ${(0, exports.e)(job.kind)}">${(0, exports.icon)(job.kind === 'revizia' ? 'shield' : job.kind === 'obhliadka' ? 'search' : 'tool')}</div><div class="job-main"><div class="job-top"><span class="tiny muted">${(0, exports.e)(job.number)} · ${(0, exports.e)(domain_js_1.KINDS[job.kind])}</span>${(0, exports.badge)(job.status)}</div><button type="button" class="text-link job-title" data-action="edit-job" data-id="${(0, exports.e)(job.id)}">${(0, exports.e)(job.title)}</button><div class="muted">${(0, exports.e)(customer?.name || customer?.company || '')} ${job.address ? '· ' + (0, exports.e)(job.address) : ''}</div><div class="job-meta"><span>${(0, exports.icon)('clock')}${job.start ? (0, exports.e)((0, calendar_js_1.dateLabel)(job.start, { day: 'numeric', month: 'numeric' })) + ' · ' + (0, exports.e)((0, calendar_js_1.timeLabel)(job.start)) + '–' + (0, exports.e)((0, calendar_js_1.timeLabel)((0, calendar_js_1.endTime)(job))) : 'Termín ešte neurčený'}</span>${!compact ? `<span>${(0, exports.icon)('device')}${(0, exports.e)((0, domain_js_1.deviceName)(device))}</span>` : ''}${conflict ? '<span class="danger-text">Prekryv termínov</span>' : ''}</div></div><button class="icon-btn card-edit" type="button" data-action="edit-job" data-id="${(0, exports.e)(job.id)}" aria-label="Upraviť zákazku ${(0, exports.e)(job.number)}">${(0, exports.icon)('right')}</button></article>`;
+    return `<article class="job-card ${compact ? 'compact' : ''}"><div class="job-symbol ${(0, exports.e)(job.kind)}">${(0, exports.icon)(job.kind === 'revizia' ? 'shield' : job.kind === 'obhliadka' ? 'search' : 'tool')}</div><div class="job-main"><div class="job-top"><span class="tiny muted">${(0, exports.e)(job.number)} · ${(0, exports.e)(domain_js_1.KINDS[job.kind])}</span>${(0, exports.badge)(job.status)}</div><button type="button" class="text-link job-title" data-action="edit-job" data-id="${(0, exports.e)(job.id)}">${(0, exports.e)(job.title)}</button><div class="muted">${(0, exports.e)(customer?.name || customer?.company || '')} ${job.address ? '· ' + (0, exports.e)(job.address) : ''}</div><div class="job-meta"><span>${(0, exports.icon)('clock')}${job.start ? (0, exports.e)((0, calendar_js_1.dateLabel)(job.start, { day: 'numeric', month: 'numeric' })) + ' · ' + (0, exports.e)((0, calendar_js_1.timeLabel)(job.start)) + '–' + (0, exports.e)((0, calendar_js_1.timeLabel)((0, calendar_js_1.endTime)(job))) : 'Termín ešte neurčený'}</span>${!compact ? `<span>${(0, exports.icon)('device')}${(0, exports.e)((0, domain_js_1.deviceName)(device))}</span>` : ''}${conflict ? '<span class="danger-text">Prekryv termínov</span>' : ''}</div>${jobActions(job, data)}</div><button class="icon-btn card-edit" type="button" data-action="edit-job" data-id="${(0, exports.e)(job.id)}" aria-label="Upraviť zákazku ${(0, exports.e)(job.number)}">${(0, exports.icon)('right')}</button></article>`;
 }
 const field = (label, name, value = '', type = 'text', attrs = '', hint = '') => `<label class="field"><span>${(0, exports.e)(label)}</span><input name="${(0, exports.e)(name)}" type="${(0, exports.e)(type)}" value="${(0, exports.e)(value)}" ${attrs} maxlength="${type === 'text' ? '400' : '200'}">${hint ? `<small>${(0, exports.e)(hint)}</small>` : ''}</label>`;
 exports.field = field;
