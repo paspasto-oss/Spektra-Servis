@@ -179,3 +179,11 @@ test('Recommended next inspection and test follow appendix 10 for the group and 
  change(h,'nextTest','2031-06-30');change(h,'group','Bh');assert.equal(h.field('nextTest').value,'2031-06-30','manual term is kept');
  assert.equal(h.field('gasAdmissionEnabled').checked,true);
 });
+
+test('Saved PDF is named after the customer and the report number',()=>{
+ const src=require('node:fs').readFileSync('public/spp-app.html','utf8'),script=src.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const pdfName=new Function('operator','fields',script.match(/function pdfName[^\n]*/)[0]+';return pdfName;')(d=>d.customerName,()=>({}));
+ assert.equal(pdfName({customerName:'Ján Novák',reportNo:'RS-2026-0007'}),'Ján Novák-RS-2026-0007');
+ assert.equal(pdfName({customerName:'Firma s.r.o. / Rajec',reportNo:'RS-2026-8'}),'Firma s.r.o. Rajec-RS-2026-8');
+ assert.match(script,/printWithName\(\)/);
+});
