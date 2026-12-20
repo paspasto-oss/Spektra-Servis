@@ -1,15 +1,18 @@
 import {button,e,icon} from '../ui.js';
-export const MAIN_AGENDAS=[['jobs','Zákazky','Priebeh práce a dokumenty','jobs'],['calendar','Kalendár','Termíny a výjazdy','calendar'],['quotes','Cenové ponuky','Ponuky a kalkulácie','euro'],['customers','Adresár','Zákazníci a zariadenia','customers'],['commerce','Zásoby','Materiál a sklad','archive']] as const;
+export const MAIN_AGENDAS=[['jobs','Zákazky','Priebeh práce a dokumenty','jobs'],['calendar','Kalendár','Termíny a výjazdy','calendar'],['quotes','Cenové ponuky','Ponuky a kalkulácie','euro'],['revisions','Revízie','RS2 a SPP správy','shield'],['customers','Adresár','Zákazníci a zariadenia','customers']] as const;
+/** Routes that belong to a main agenda, so the agenda stays highlighted inside its sub-pages. */
+const AGENDA_OF:Record<string,string>={home:'calendar',rs2:'revisions',spp:'revisions'};
 /** Short labels for the mobile bottom tab bar, where five full names do not fit. */
-const SHORT_LABELS:Record<string,string>={jobs:'Zákazky',calendar:'Kalendár',quotes:'Ponuky',customers:'Adresár',commerce:'Zásoby'};
+const SHORT_LABELS:Record<string,string>={jobs:'Zákazky',calendar:'Kalendár',quotes:'Ponuky',revisions:'Revízie',customers:'Adresár'};
 export function mainNavigation(route:string):string {
- return `<nav class="agenda-nav" aria-label="Hlavné agendy">${MAIN_AGENDAS.map(([id,label,hint,symbol])=>`<button type="button" data-action="route-${id}" title="${e(hint)}" class="agenda-button ${(route===id||(id==='calendar'&&route==='home'))?'selected':''}" ${(route===id||(id==='calendar'&&route==='home'))?'aria-current="page"':''}>${icon(symbol)}<span><strong>${label}</strong><em class="nav-short" aria-hidden="true">${SHORT_LABELS[id]||label}</em><small>${hint}</small></span></button>`).join('')}</nav>`;
+ return `<nav class="agenda-nav" aria-label="Hlavné agendy">${MAIN_AGENDAS.map(([id,label,hint,symbol])=>`<button type="button" data-action="route-${id}" title="${e(hint)}" class="agenda-button ${(AGENDA_OF[route]||route)===id?'selected':''}" ${(AGENDA_OF[route]||route)===id?'aria-current="page"':''}>${icon(symbol)}<span><strong>${label}</strong><em class="nav-short" aria-hidden="true">${SHORT_LABELS[id]||label}</em><small>${hint}</small></span></button>`).join('')}</nav>`;
 }
 export function moreNavigation():string {
- return `<details class="more-navigation"><summary aria-label="Ďalšie možnosti">${icon('menu')}<span class="more-label">Viac</span></summary><nav aria-label="Ďalšie možnosti"><a class="btn secondary" href="https://prijmovy-listok.vercel.app/" target="_blank" rel="noopener noreferrer">${icon('file')}<span>Príjmový doklad</span></a>${button('Knižnica znalostí','route-knowledge','knowledge')}${button('Súbory / OneDrive','route-files','upload')}${button('Synchronizácia a zálohy','route-settings','settings')}${button('Inštalovať aplikáciu','install','download')}</nav></details>`;
+ return `<details class="more-navigation"><summary aria-label="Ďalšie možnosti">${icon('menu')}<span class="more-label">Viac</span></summary><nav aria-label="Ďalšie možnosti">${button('Príjmový doklad','route-doklad','file')}${button('Zásoby','route-commerce','archive')}${button('Knižnica znalostí','route-knowledge','knowledge')}${button('Súbory / OneDrive','route-files','upload')}${button('Synchronizácia a zálohy','route-settings','settings')}${button('Inštalovať aplikáciu','install','download')}</nav></details>`;
 }
 export function revisionPage():string {
- return `<div class="page-heading"><div><div class="eyebrow">REVÍZIE</div><h1>Vyberte revíziu</h1><p>Otvorte príslušnú agendu a pokračujte vo svojich správach.</p></div></div><div class="agenda-choices">${button('RS2 – revízne správy','route-rs2','shield','agenda-choice')}${button('SPP – plyn a tlakové skúšky','route-spp','file','agenda-choice')}</div>`;
+ const choice=(route:string,symbol:string,title:string,text:string)=>`<button type="button" class="agenda-choice" data-action="route-${route}"><span class="choice-icon">${icon(symbol)}</span><span><strong>${title}</strong><small>${text}</small></span>${icon('right','choice-arrow')}</button>`;
+ return `<div class="page-heading"><div><div class="eyebrow">REVÍZIE</div><h1>Revízie</h1><p>Vyberte druh správy. Údaje zákazníka sa preberajú z adresára.</p></div></div><div class="agenda-choices">${choice('rs2','shield','RS2 – revízne správy','Kotly, komíny a vyhradené technické zariadenia')}${choice('spp','file','SPP – plyn a tlakové skúšky','Plynové zariadenia, meranie a tlakové skúšky')}</div>`;
 }
 export function agendaOptions(route:string,filter:string):string {
  if(route==='jobs')return jobFilterChips(filter);

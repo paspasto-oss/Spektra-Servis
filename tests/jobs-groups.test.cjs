@@ -11,5 +11,5 @@ test('status chips show counts and keep the filter values',()=>{
  a.ok(h.includes('aria-pressed="true"'));a.ok(h.includes('<b>3</b>'));
  const d=emptyData();d.customers=[{id:'c',name:'Pavol'}];d.jobs=[job('x','2026-12-20T08:00:00Z')];
  const page=jobsPage(d,{route:'jobs',query:'',filter:'done',selectedCustomer:'',customerTab:'customers',date:'2026-12-20',month:'2026-12',calendarMode:'week',knowledgeTab:'all',workspace:'real'});
- a.ok(page.includes('Nič nezodpovedá filtru'));a.ok(page.includes('data-action="route-revisions"'));
+ a.ok(page.includes('Nič nezodpovedá filtru'));a.ok(page.includes('data-action="new-job"'));
 });
