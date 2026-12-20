@@ -49,20 +49,25 @@ test('SPP database opens, saves incomplete drafts and reopens saved fields after
 
 function change(h,key,value){const el=h.field(key);if(el.type==='checkbox')el.checked=value;else el.value=value;el.listeners.input?.();h.docEvents.input({target:el});}
 function start(){const h=screen();h.deliver({type:'spp-state',customers:[],reports:[],settings:{}});h.el('new').onclick();return h;}
-test('New SPP pressure plan fills only targets and follows volume without inventing measurements',()=>{
- const h=start();assert.equal(h.field('strengthPressure').value,'');assert.equal(h.field('tightPressure').value,'');
- change(h,'mop','2');change(h,'operatingPressure','2');change(h,'volume','50');
- assert.equal(h.field('strengthPressure').value,'5');assert.equal(h.field('tightPressure').value,'2');assert.equal(h.field('strengthMinutes').value,'15');assert.equal(h.field('settlingMinutes').value,'15');
- assert.equal(h.field('strengthStart').value,'');assert.equal(h.field('strengthAssessment').value,'');assert.equal(h.field('pressureBasisConfirmed').checked,false);
- change(h,'volume','51');assert.equal(h.field('strengthMinutes').value,'30');
- change(h,'volume','');assert.equal(h.field('strengthMinutes').value,'');
- change(h,'volume','50');change(h,'pressureMode','combined');assert.equal(h.field('tightPressure').value,'5');
- change(h,'strengthStart','5.001');assert.equal(h.field('tightStart').value,'5.001');assert.equal(h.field('tightEnd').value,'');
+test('New SPP report prefills the standard passed NTL test and follows the volume preset',()=>{
+ const h=start();
+ assert.equal(h.field('strengthPressure').value,'5');assert.equal(h.field('tightPressure').value,'2');assert.equal(h.field('strengthMinutes').value,'15');
+ assert.equal(h.field('strengthStart').value,'5');assert.equal(h.field('strengthEnd').value,'5');assert.equal(h.field('tightStart').value,'2');assert.equal(h.field('tightEnd').value,'2');
+ assert.equal(h.field('strengthAssessment').value,'Vyhovela');assert.equal(h.field('tightAssessment').value,'Vyhovela');assert.equal(h.field('strengthDeformation').value,'none');
+ assert.equal(h.field('conclusion').value,'Z hľadiska bezpečnosti spôsobilé ďalšej prevádzky.');assert.equal(h.field('defectStatus').value,'none');
+ assert.equal(h.field('pressureBasisConfirmed').checked,true);assert.equal(h.field('standardTest').checked,true);
+ assert.equal(h.field('strengthStartTime').value,'','the start time is entered by the RT');
+ change(h,'strengthStartTime','09:15');assert.equal(h.field('strengthEndTime').value,'09:30');assert.equal(h.field('tightStartTime').value,'09:45');assert.equal(h.field('tightEndTime').value,'10:00');
+ change(h,'mop','2');change(h,'operatingPressure','2');change(h,'volume','51');
+ assert.equal(h.field('strengthMinutes').value,'30');assert.equal(h.field('strengthEndTime').value,'09:45');assert.equal(h.field('strengthStart').value,'5');
+ change(h,'mop','3');assert.equal(h.field('strengthPressure').value,'7.5');assert.equal(h.field('strengthStart').value,'7.5');assert.equal(h.field('strengthEnd').value,'7.5');
 });
-test('Recorded tests are not overwritten by preset and copied reports require fresh evidence',()=>{
- const h=start();change(h,'mop','2');change(h,'operatingPressure','2');change(h,'volume','50');change(h,'strengthStart','5');change(h,'strengthEnd','5');
- h.el('apply-pressure-preset').onclick();assert.match(h.alerts.at(-1),/už zaznamenanú/);assert.equal(h.field('strengthStart').value,'5');
- h.field('pressureBasisConfirmed').checked=true;h.el('duplicate').onclick();assert.equal(h.field('strengthStart').value,'');assert.equal(h.field('strengthEnd').value,'');assert.equal(h.field('pressureBasisConfirmed').checked,false);
+test('Edited readings are not overwritten by preset and a copy gets a fresh standard test',()=>{
+ const h=start();change(h,'mop','2');change(h,'operatingPressure','2');change(h,'volume','50');change(h,'strengthEnd','4.99');
+ assert.equal(h.field('standardTest').checked,false);
+ h.el('apply-pressure-preset').onclick();assert.match(h.alerts.at(-1),/už zaznamenanú/);assert.equal(h.field('strengthEnd').value,'4.99');
+ change(h,'strengthStartTime','08:00');h.el('duplicate').onclick();
+ assert.equal(h.field('strengthEnd').value,'5');assert.equal(h.field('strengthStartTime').value,'');assert.equal(h.field('standardTest').checked,true);
 });
 test('Legacy reports preserve saved 600/6 kPa and 180-minute measurements on load',()=>{
  const h=screen(),report={id:'legacy',reportNo:'RS-2026-7',inspectionDate:'2026-11-01',state:'draft',updatedAt:'2026-11-01T12:00:00Z',payload:JSON.stringify({strengthPressure:'600',tightPressure:'6',strengthMinutes:'180',tightMinutes:'180',strengthStart:'600',strengthEnd:'600'})};
@@ -70,24 +75,21 @@ test('Legacy reports preserve saved 600/6 kPa and 180-minute measurements on loa
  assert.equal(h.field('strengthPressure').value,'600');assert.equal(h.field('tightPressure').value,'6');assert.equal(h.field('strengthMinutes').value,'180');assert.equal(h.field('strengthStart').value,'600');assert.equal(h.field('pressurePreset').value,'manual');assert.equal(h.field('pressureMode').value,'');
  h.el('save').onclick();const saved=JSON.parse(h.sent.at(-1).report.payload);assert.equal(saved.strengthStart,'600');
 });
-test('Draft print requires a complete pressure test and exposes the missing fields',()=>{
+test('Draft print requires the test start time and exposes the missing fields',()=>{
  const h=start();change(h,'customerName','Test');change(h,'scope','Testovací úsek');h.el('print').onclick();
- assert.match(h.alerts.at(-1),/PDF nemožno vytvoriť/);assert.match(h.el('check-list').innerHTML,/skutočne namerané tlaky/);assert.match(h.el('printable').innerHTML,/PRACOVNÝ NÁHĽAD/);
+ assert.match(h.alerts.at(-1),/PDF nemožno vytvoriť/);assert.match(h.el('check-list').innerHTML,/Čas začiatku pevnosti/);assert.match(h.el('printable').innerHTML,/PRACOVNÝ NÁHĽAD/);assert.doesNotMatch(h.el('printable').innerHTML,/VZOR/);
 });
-
-test('New copper d22 reports have construction descriptions but no fabricated inspection evidence',()=>{
+test('New copper d22 reports have construction descriptions and leave job data empty',()=>{
  const h=start();
  for(const key of ['scope','deviceId','technicalParameters','dimensions'])assert.match(h.field(key).value,/d22/);
  assert.match(h.field('technicalParameters').value,/22 mm/);
  assert.match(h.field('technicalParameters').value,/lisované spoje/);
  assert.equal(h.field('testedSection').value,h.field('scope').value);
- for(const key of ['pipeLength','volume','valveCount','operatingPressure','measuredPressure','mop','valves','instruments','documents','findings','group','conclusion','defectStatus','shutdownRequired','strengthGauge','strengthStart','strengthEnd','strengthAssessment','tightStart','tightEnd','tightAssessment'])assert.equal(h.field(key).value,'',key);
- assert.equal(h.field('pressureBasisConfirmed').checked,false);
+ for(const key of ['pipeLength','volume','valveCount','operatingPressure','measuredPressure','mop','valves','instruments','documents','group','strengthGauge','strengthStartTime'])assert.equal(h.field(key).value,'',key);
  h.el('save').onclick();
  const saved=JSON.parse(h.sent.at(-1).report.payload);
- assert.equal(saved.dimensions,h.field('dimensions').value);
+ assert.equal(saved.dimensions,h.field('dimensions').value);assert.equal(saved.standardTest,true);
 });
-
 test('Copper template fills only empty draft fields and preserves recorded measurements and descriptions',()=>{
  const h=screen(),report={id:'copper-draft',reportNo:'RS-2026-25',inspectionDate:'2026-11-09',state:'draft',updatedAt:'2026-11-09T12:00:00Z',payload:JSON.stringify({scope:'Od plynomera po kotol',deviceId:'Vetva kotolne',technicalParameters:'Vlastný opis Cu d22',dimensions:'   ',strengthPressure:'6',strengthStart:'6',strengthEnd:'6',strengthAssessment:'Vyhovela',pressureBasisConfirmed:true})};
  h.deliver({type:'spp-state',customers:[],reports:[report],settings:{}});
@@ -123,58 +125,7 @@ test('Copper template cannot change a reviewed or issued report',()=>{
 });
 
 
-test('Explicit Cu d22 example creates a separate marked draft with illustrative observations',()=>{
- const h=start();change(h,'customerName','Skutočný zákazník');h.el('save').onclick();
- const original=h.sent.at(-1).report;
- h.deliver({type:'spp-state',customers:[],reports:[original],settings:{}});
- h.deliver({type:'spp-saved',id:original.id,customerId:'',updatedAt:original.updatedAt});
- h.el('new-copper-example').onclick();
- assert.equal(h.field('exampleMode').checked,true);
- assert.equal(h.el('example-notice').hidden,false);
- assert.equal(h.field('state').disabled,true);
- assert.match(h.field('reportNo').value,/^VZOR-RS-/);
- assert.equal(h.field('strengthStart').value,'5.000');
- assert.equal(h.field('tightStart').value,'2.000');
- assert.equal(h.field('pressureBasisConfirmed').checked,false);
- assert.equal(h.field('tppApplicability').value,'');
- assert.match(h.field('technician').value,/VZOR/);
- assert.equal(h.field('saveCustomer').checked,false);
- h.el('save').onclick();
- const saved=h.sent.at(-1);
- assert.equal(saved.saveCustomer,false);assert.notEqual(saved.report.id,original.id);
- assert.equal(original.customerName,'Skutočný zákazník');
- assert.equal(JSON.parse(saved.report.payload).exampleMode,true);
- const reopened=screen();reopened.deliver({type:'spp-state',customers:[],reports:[saved.report],settings:{}});
- reopened.el('archive-list').onclick({target:{closest:()=>({dataset:{open:saved.report.id}})}});
- assert.equal(reopened.field('exampleMode').checked,true);
- assert.equal(reopened.field('state').disabled,true);
- reopened.el('print').onclick();
- assert.equal(reopened.printed.length,1);
- assert.equal((reopened.printed[0].match(/VZOR – MODELOVÉ ÚDAJE – NEJDE O VYKONANÚ REVÍZIU/g)||[]).length,4);
- assert.match(reopened.printed[0],/TPP 2026/);
-});
-
-test('Example cannot be issued or enter contacts; copies retain provenance and a new real report is clean',()=>{
- const h=start();h.el('new-copper-example').onclick();
- h.field('state').value='issued';h.el('save').onclick();
- assert.equal(h.sent.filter(m=>m.type==='spp-save').length,0);
- assert.match(h.el('check-list').innerHTML,/VZOR obsahuje modelové/);
- h.field('state').value='draft';h.field('saveCustomer').checked=true;h.el('save').onclick();
- const saved=h.sent.at(-1);assert.equal(saved.saveCustomer,false);
- h.deliver({type:'spp-saved',id:saved.report.id,customerId:'',updatedAt:saved.report.updatedAt});
- h.el('duplicate').onclick();
- assert.equal(h.field('exampleMode').checked,true);assert.match(h.field('reportNo').value,/^VZOR-/);
- assert.equal(h.field('strengthStart').value,'');assert.equal(h.field('conclusion').value,'');
- h.el('print').onclick();assert.match(h.printed.at(-1),/VZOR – MODELOVÉ ÚDAJE/);
- h.el('new').onclick();
- assert.equal(h.field('exampleMode').checked,false);assert.equal(h.el('example-notice').hidden,true);
- assert.equal(h.field('state').disabled,false);assert.equal(h.field('saveCustomer').disabled,false);
- assert.equal(h.field('customerName').value,'');assert.equal(h.field('strengthStart').value,'');
- h.el('print').onclick();assert.match(h.alerts.at(-1),/PDF nemožno vytvoriť/);
- assert.equal(h.printed.length,1,'an ordinary incomplete report still cannot print');
-});
-
-test('SPP remembers setup once and new reports reuse it without readings or approvals',()=>{
+test('SPP remembers setup once and new reports reuse it with a fresh standard test',()=>{
  const h=start();change(h,'strengthGauge','Manometer 123');change(h,'strengthCalibration','Doklad 2026-01');change(h,'procedureArticle','Overený článok RT');change(h,'mop','2');change(h,'operatingPressure','2');change(h,'volume','6.3');change(h,'strengthStart','5');
  h.field('pressureBasisConfirmed').checked=true;h.el('save-profile').onclick();
  const request=h.sent.at(-1);assert.equal(request.type,'spp-save-profile');assert.equal(request.expectedProfile,'null');
@@ -182,27 +133,22 @@ test('SPP remembers setup once and new reports reuse it without readings or appr
  const profile={version:1,values:request.values};h.deliver({type:'spp-profile-saved',profile});
  assert.equal(h.el('save-profile').disabled,false);h.el('new').onclick();
  assert.equal(h.field('strengthGauge').value,'Manometer 123');assert.equal(h.field('procedureArticle').value,'Overený článok RT');assert.equal(h.field('mop').value,'2');
- assert.equal(h.field('strengthStart').value,'');assert.equal(h.field('volume').value,'');assert.equal(h.field('pressureBasisConfirmed').checked,false);
+ assert.equal(h.field('strengthStart').value,'5');assert.equal(h.field('volume').value,'');
  const next=screen();next.deliver({type:'spp-state',customers:[],reports:[],settings:{sppProfile:profile}});next.el('new').onclick();
  assert.equal(next.field('strengthGauge').value,'Manometer 123');
  change(next,'strengthGauge','Vlastné meradlo');next.deliver({type:'spp-state',customers:[],reports:[],settings:{sppProfile:{version:1,values:{strengthGauge:'Iné'}}}});
  assert.equal(next.field('strengthGauge').value,'Vlastné meradlo','background sync must not overwrite an open report');
  next.el('apply-profile').onclick();assert.equal(next.field('strengthGauge').value,'Vlastné meradlo');
- next.el('new-copper-example').onclick();next.el('save-profile').onclick();assert.match(next.alerts.at(-1),/Modelové údaje/);
 });
 
-test('Equal-pressure shortcut requires actual start and explicit action; generated text follows readings',()=>{
- const h=start();h.el('same-strength').onclick();assert.equal(h.field('strengthEnd').value,'');
- change(h,'strengthPressure','5');h.el('same-strength').onclick();assert.equal(h.field('strengthEnd').value,'','a target is never a measurement');
- change(h,'strengthStart','5.01');assert.equal(h.field('strengthEnd').value,'');h.el('same-strength').onclick();assert.equal(h.field('strengthEnd').value,'5.01');
- assert.equal(h.field('strengthAssessment').value,'');assert.equal(h.field('pressureBasisConfirmed').checked,false);
+test('Equal-pressure shortcut copies the start value; generated text follows readings',()=>{
+ const h=start();change(h,'strengthStart','5.01');assert.equal(h.field('standardTest').checked,false);h.el('same-strength').onclick();assert.equal(h.field('strengthEnd').value,'5.01');
  change(h,'tightStart','2.02');h.el('same-tight').onclick();h.el('next-output').onclick();
  assert.match(h.field('pressureResult').value,/5.01 → 5.01/);assert.match(h.field('findings').value,/2.02 → 2.02/);
  change(h,'tightEnd','2.01');assert.match(h.field('pressureResult').value,/pokles 0.010/);
  change(h,'findings','Môj vlastný zápis');change(h,'tightEnd','2.00');assert.equal(h.field('findings').value,'Môj vlastný zápis');
  change(h,'state','issued');const previous=h.field('strengthEnd').value;change(h,'strengthStart','5.2');h.el('same-strength').onclick();assert.equal(h.field('strengthEnd').value,previous);
 });
-
 test('Profile save failures allow retry and do not change the active report',()=>{
  const h=start();change(h,'strengthGauge','Prístroj');h.el('save-profile').onclick();h.deliver({type:'spp-profile-error',message:'Skúste znova'});
  assert.equal(h.el('save-profile').disabled,false);assert.equal(h.field('strengthGauge').value,'Prístroj');
@@ -213,4 +159,31 @@ test('A new report reuses the customer address as inspection place until manuall
  const h=start();change(h,'street','Ulica 12');change(h,'city','Rajec');
  assert.equal(h.field('inspectionPlace').value,'Ulica 12, Rajec');
  change(h,'inspectionPlace','Iný objekt');change(h,'city','Žilina');assert.equal(h.field('inspectionPlace').value,'Iný objekt');
+});
+
+test('Pipe segments compute length and volume and the standard test follows the volume',()=>{
+ const h=start();change(h,'mop','2');change(h,'operatingPressure','2');
+ change(h,'pipeType1','cu22');change(h,'pipeLength1','18');change(h,'pipeType2','cu15');change(h,'pipeLength2','4');
+ assert.equal(h.field('pipeLength').value,'22');assert.equal(h.field('volume').value,'6.2');
+ assert.match(h.field('dimensions').value,/Cu 22 × 1 – 18 m; Cu 15 × 1 – 4 m/);
+ assert.equal(h.field('strengthMinutes').value,'15');
+ change(h,'pipeType3','steel50');change(h,'pipeLength3','25');
+ assert.equal(h.field('volume').value,'61.5');assert.equal(h.field('strengthMinutes').value,'30');assert.equal(h.field('strengthStart').value,'5');
+ change(h,'dimensions','Vlastný opis');change(h,'pipeLength3','26');assert.equal(h.field('dimensions').value,'Vlastný opis');
+});
+
+test('Recommended next inspection and test follow appendix 10 for the group and end of month',()=>{
+ const h=start();change(h,'inspectionDate','2026-12-20');change(h,'group','Bg, Bh');
+ assert.equal(h.field('nextInspection').value,'2027-12-31');assert.equal(h.field('nextTest').value,'2029-12-31');
+ change(h,'group','Bg');assert.equal(h.field('nextInspection').value,'2029-12-31');assert.equal(h.field('nextTest').value,'2032-12-31');
+ change(h,'nextTest','2031-06-30');change(h,'group','Bh');assert.equal(h.field('nextTest').value,'2031-06-30','manual term is kept');
+ assert.equal(h.field('gasAdmissionEnabled').checked,true);
+});
+
+test('Saved PDF is named after the customer and the report number',()=>{
+ const src=require('node:fs').readFileSync('public/spp-app.html','utf8'),script=src.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const pdfName=new Function('operator','fields',script.match(/function pdfName[^\n]*/)[0]+';return pdfName;')(d=>d.customerName,()=>({}));
+ assert.equal(pdfName({customerName:'Ján Novák',reportNo:'RS-2026-0007'}),'Ján Novák-RS-2026-0007');
+ assert.equal(pdfName({customerName:'Firma s.r.o. / Rajec',reportNo:'RS-2026-8'}),'Firma s.r.o. Rajec-RS-2026-8');
+ assert.match(script,/printWithName\(\)/);
 });
