@@ -27,6 +27,8 @@ const paths: Record<string, string> = {
  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',
  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'
 };
+/** Znak Spektra Install: Si jedným ťahom (biele na červenom podklade .brand-mark). */
+export const SI_MARK = '<svg class="si-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 73 H61 A9.5 9.5 0 0 0 61 54 H27 A9 9 0 0 1 27 36 H74 A8 8 0 0 1 82 44 V73" fill="none" stroke="currentColor" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="24" r="4.9" fill="currentColor"/></svg>';
 export const icon = (name: string, cls = ''): string => `<svg class="icon ${e(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.tool}</svg>`;
 export function button(label: string, action: string, symbol = '', cls = 'btn secondary', extra = ''): string { return `<button class="${e(cls)}" type="button" data-action="${e(action)}" ${extra}>${symbol ? icon(symbol) : ''}<span>${e(label)}</span></button>`; }
 export const badge = (status: string): string => `<span class="badge ${e(status)}"><i></i>${e(STATUSES[status as keyof typeof STATUSES] || status)}</span>`;

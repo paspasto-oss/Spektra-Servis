@@ -318,6 +318,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
  html[data-theme="dark"] .search-field input{background:transparent;border:0}
  html[data-theme="dark"] .search-field{background:#18212a}
 }
+
+/* ===== Logo Spektra Install: znak Si jedným ťahom ===== */
+.brand-mark{background:#c20000!important;color:#fff;font-size:0;font-style:normal;padding:0;overflow:hidden}
+.brand-mark .si-mark{width:100%;height:100%;display:block}
+.brand{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:800}
 </style><style>/* Vygenerované nástrojom tools/dark-theme.cjs – neupravujte ručne. */
 @media screen{
 html[data-theme="dark"]{color-scheme:dark}
@@ -519,7 +524,7 @@ function render() {
     const previousCalendar = document.querySelector('.time-calendar');
     const calendarPosition = previousCalendar ? { top: previousCalendar.scrollTop, left: previousCalendar.scrollLeft, mode: previousCalendar.dataset.mode } : null;
     const pages = { revisions: () => (0, navigation_js_1.revisionPage)(), home: () => (0, dashboard_js_1.dashboard)(data, state), jobs: () => (0, jobs_js_1.jobsPage)(data, state), customers: () => (0, customers_js_1.customersPage)(data, state), calendar: () => (0, calendar_view_js_1.calendarPage)(data, state), quotes: () => (0, apps_js_1.embeddedApp)('quotes'), rs2: () => (0, apps_js_1.embeddedApp)('rs2'), doklad: () => (0, apps_js_1.embeddedApp)('doklad'), spp: () => (0, apps_js_1.sppRevisionPage)(), knowledge: () => (0, knowledge_js_1.knowledgePage)(data, state), commerce: () => (0, stocks_js_1.stocksPage)(stockView, state.query, !!(0, cloud_js_1.cloudUser)(), state.workspace === 'demo'), files: () => state.workspace === 'demo' ? '<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>' : (0, cloud_settings_js_1.filesPage)(data, fileQueue.filter(f => f.owner === (0, cloud_js_1.cloudUser)()), fileStatus), settings: () => (0, settings_js_1.settingsPage)(data, state.workspace === 'demo') };
-    root.innerHTML = `<div class="main-shell streamlined-shell ${['quotes', 'rs2', 'doklad'].includes(state.route) ? 'spp-shell app-shell' : state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">S</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${(0, navigation_js_1.mainNavigation)(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : (navigator.onLine ? 'Uložené v zariadení' : 'Offline · miestne dáta'))}</span>${(0, navigation_js_1.moreNavigation)()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${(0, ui_js_1.button)('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${(0, ui_js_1.icon)('lock')}<span>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : "Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${state.route === 'jobs' ? '' : (0, navigation_js_1.agendaOptions)(state.route, state.filter)}${(pages[state.route] || pages.home)()}</main><footer class="app-footer"><span>Spektra Servis <b>v${domain_js_1.APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${(0, ui_js_1.e)(routes.find(r => r[0] === state.route)?.[1] || 'Nastavenia')}</span></footer></div>`;
+    root.innerHTML = `<div class="main-shell streamlined-shell ${['quotes', 'rs2', 'doklad'].includes(state.route) ? 'spp-shell app-shell' : state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">${ui_js_1.SI_MARK}</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${(0, navigation_js_1.mainNavigation)(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : (navigator.onLine ? 'Uložené v zariadení' : 'Offline · miestne dáta'))}</span>${(0, navigation_js_1.moreNavigation)()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${(0, ui_js_1.button)('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${(0, ui_js_1.icon)('lock')}<span>${(0, ui_js_1.e)(cloud_js_1.cloudState.enabled ? cloud_js_1.cloudState.status : "Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${state.route === 'jobs' ? '' : (0, navigation_js_1.agendaOptions)(state.route, state.filter)}${(pages[state.route] || pages.home)()}</main><footer class="app-footer"><span>Spektra Servis <b>v${domain_js_1.APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${(0, ui_js_1.e)(routes.find(r => r[0] === state.route)?.[1] || 'Nastavenia')}</span></footer></div>`;
     if ((state.route === 'calendar' || state.route === 'home') && calendarPosition) {
         const grid = document.querySelector('.time-calendar');
         if (grid) {
@@ -4143,7 +4148,7 @@ function stockCategoryControls(view) {
 "ui.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.select = exports.area = exports.field = exports.mapsHref = exports.money = exports.searchBox = exports.empty = exports.heading = exports.badge = exports.icon = exports.e = void 0;
+exports.select = exports.area = exports.field = exports.mapsHref = exports.money = exports.searchBox = exports.empty = exports.heading = exports.badge = exports.icon = exports.SI_MARK = exports.e = void 0;
 exports.button = button;
 exports.jobActions = jobActions;
 exports.jobCard = jobCard;
@@ -4176,6 +4181,8 @@ const paths = {
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',
     lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'
 };
+/** Znak Spektra Install: Si jedným ťahom (biele na červenom podklade .brand-mark). */
+exports.SI_MARK = '<svg class="si-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 73 H61 A9.5 9.5 0 0 0 61 54 H27 A9 9 0 0 1 27 36 H74 A8 8 0 0 1 82 44 V73" fill="none" stroke="currentColor" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="24" r="4.9" fill="currentColor"/></svg>';
 const icon = (name, cls = '') => `<svg class="icon ${(0, exports.e)(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.tool}</svg>`;
 exports.icon = icon;
 function button(label, action, symbol = '', cls = 'btn secondary', extra = '') { return `<button class="${(0, exports.e)(cls)}" type="button" data-action="${(0, exports.e)(action)}" ${extra}>${symbol ? (0, exports.icon)(symbol) : ''}<span>${(0, exports.e)(label)}</span></button>`; }
