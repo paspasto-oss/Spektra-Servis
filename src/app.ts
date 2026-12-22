@@ -333,7 +333,7 @@ async function act(action: string, el: HTMLElement): Promise<void> {
   if (action === 'exit-demo') await switchWorkspace('real');
   if (action === 'install') {
     if (installPrompt) { await installPrompt.prompt(); installPrompt = undefined; }
-    else message(location.protocol === 'file:' ? 'Na inštaláciu na plochu treba HTTPS nasadenie. Lokálny HTML súbor môžete otvárať priamo.' : 'Android/Chrome: menu → Inštalovať aplikáciu. iPhone: Zdieľať → Pridať na plochu.');
+    else message(location.protocol === 'file:' ? 'Na inštaláciu na plochu treba HTTPS nasadenie. Lokálny HTML súbor môžete otvárať priamo.' : (matchMedia('(display-mode: standalone)').matches ? 'Aplikácia je už nainštalovaná – otvárate ju z plochy.' : /Android/i.test(navigator.userAgent) ? 'Otvorte spektra-servis.vercel.app priamo v Chrome (nie z inej aplikácie), potom menu ⋮ → Pridať na plochu / Inštalovať aplikáciu. Ak ikona už na ploche je, aplikácia je nainštalovaná.' : 'iPhone: v Safari Zdieľať → Pridať na plochu. Počítač: v Chrome ikona inštalácie v adresnom riadku.'));
   }
   if (action === 'apply-update') { if (dirty || busy) throw new Error('Najprv uložte rozpracovaný formulár.'); waitingWorker?.postMessage({ type: 'SKIP_WAITING' }); }
 }
