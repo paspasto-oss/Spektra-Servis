@@ -4,7 +4,7 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic=script.slice(script.indexOf('const num='),script.indexOf('/* ---------- Formulár'));
 const ctx={};vm.runInNewContext(logic+';this.api={TYPES,plan,stageList,tankCalc,sewerCalc,verdict,autoConclusion,addMinutes};',ctx);
 const {stageList,tankCalc,verdict,autoConclusion}=ctx.api,plan=d=>JSON.parse(JSON.stringify(ctx.api.plan(d)));
-const stages=(type,extra={})=>{const p=plan({testType:type,...extra}),d={testType:type,startTime:'08:00',leaks:'none',...extra};p.stages.forEach((s,i)=>{d[`st${i+1}Name`]=s[0];d[`st${i+1}Minutes`]=String(s[1]);d[`st${i+1}Limit`]=s[2]===null?'':String(s[2]);d[`st${i+1}Start`]=String(p.testPressure);d[`st${i+1}End`]=String(p.testPressure);});return {p,d};};
+const stages=(type,extra={})=>{const p=plan({testType:type,...extra}),d={testType:type,startTime:'08:00',leaks:'none',...extra};p.stages.forEach((s,i)=>{const pr=String(s[3]??p.testPressure);d[`st${i+1}Name`]=s[0];d[`st${i+1}Minutes`]=String(s[1]);d[`st${i+1}Limit`]=s[2]===null?'':String(s[2]);d[`st${i+1}Start`]=pr;d[`st${i+1}End`]=pr;});return {p,d};};
 
 test('Pressure test plans follow the selected standard',()=>{
  assert.equal(plan({testType:'water',material:'PP-R'}).testPressure,11);
@@ -58,4 +58,19 @@ test('Sewer watertightness follows STN EN 1610 limits per wetted area',()=>{
  const inside={testType:'sewerIn',sewerDn:'110',pipeLength:'12',sewerAdded:'0',leaks:'none'};assert.equal(verdict(inside),'Vyhovela');
  inside.sewerAdded='0.5';assert.equal(verdict(inside),'Nevyhovela','inside drainage must not lose water without a set limit');
  assert.equal(verdict({...inside,sewerAdded:''}),'Neúplné meranie');
+});
+
+test('Air tests: 150 mbar tightness and load test for pipes, STN EN 1610 method L for sewers',()=>{
+ const a=plan({testType:'water',testMedium:'air',maxDn:'small'});
+ assert.deepEqual(a.stages.map(x=>[x[1],x[2],x[3]]),[[120,0,0.15],[10,0,3]]);
+ assert.equal(plan({testType:'heating',testMedium:'air',maxDn:'large',pipeVolume:'250'}).stages[0][1],160);
+ assert.equal(plan({testType:'floor',testMedium:'air',maxDn:'large'}).stages[1][3],1);
+ const {d}=stages('water',{testMedium:'air',maxDn:'small'});
+ assert.equal(d.st1Start,'0.15');assert.equal(d.st2Start,'3');assert.equal(verdict(d),'Vyhovela');
+ d.st1End='0.148';assert.equal(verdict(d),'Nevyhovela','any drop fails the air tightness test');
+ const {sewerCalc}=ctx.api;
+ const sw={testType:'sewerOut',testMedium:'air',sewerAirMethod:'LC',sewerDn:'150',sewerAirStart:'100',sewerAirEnd:'90',leaks:'none'};
+ const c=sewerCalc(sw);assert.equal(c.minutes,3);assert.equal(c.dp,15);assert.equal(c.drop,10);assert.equal(verdict(sw),'Vyhovela');
+ sw.sewerAirEnd='80';assert.equal(verdict(sw),'Nevyhovela');
+ assert.equal(sewerCalc({...sw,sewerDn:'300',sewerAirMethod:'LA'}).minutes,7);
 });
