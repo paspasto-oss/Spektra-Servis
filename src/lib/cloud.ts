@@ -46,7 +46,7 @@ async function reconcileSharedCustomers(input:Data,base:Data,choice?:ConflictCho
   if(remote&&remote.id!==local.id){
    for(const d of next.devices)if(d.customerId===local.id)d.customerId=remote.id;
    for(const j of next.jobs)if(j.customerId===local.id)j.customerId=remote.id;
-   for(const report of next.sppReports||[])if(report.customerId===local.id)report.customerId=remote.id;
+   for(const report of [...(next.sppReports||[]),...(next.testReports||[])])if(report.customerId===local.id)report.customerId=remote.id;
    local.id=remote.id;
   }
   if(remote){

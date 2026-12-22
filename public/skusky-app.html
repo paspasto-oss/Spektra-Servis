@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="sk"><head><script data-spektra-theme>/* Spektra · vzhľad: rovnaký ako v Spektra Servis (spoločné úložisko) a zmena cez správu z rodiča. */(function(){function set(t){document.documentElement.dataset.theme=t==='dark'?'dark':'light';}try{var t=localStorage.getItem('spektra-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';set(t);}catch(e){}addEventListener('message',function(ev){if(ev.origin===location.origin&&ev.data&&ev.data.type==='spektra-theme')set(ev.data.theme);});})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tlakové skúšky – protokoly</title>
+<style>
+:root{--blue:#00539b;--red:#c20000;--ink:#162332;--muted:#647386;--line:#dce3ea;--bg:#f3f6f9;--ok:#147a60;--warn:#a96513}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}.top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top strong{font-size:16px}.top .spacer{flex:1}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.primary{background:var(--red);color:#fff}.secondary{background:#eaf1f8;color:#174e7b}.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.tabs{display:flex;gap:6px;overflow:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}.tabs button{white-space:nowrap;border:0;background:#eef2f6;color:#536274;border-radius:8px;padding:9px 12px}.tabs button.active{background:var(--blue);color:#fff}.view{display:none;max-width:1180px;margin:auto;padding:18px}.view.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:15px}.card h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.span2{grid-column:span 2}.span3{grid-column:1/-1}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:#4c5b6d}input,select,textarea{width:100%;border:1px solid #cfd9e2;border-radius:8px;padding:10px;background:#fff;color:var(--ink)}textarea{min-height:82px;resize:vertical}input:required:invalid,select:required:invalid,textarea:required:invalid{border-color:#d8a0a5}.hint,.muted{font-size:11px;color:var(--muted);font-weight:400}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.notice{border-left:4px solid var(--warn);background:#fff8eb;padding:11px 13px;border-radius:7px;margin:12px 0;color:#75521e}.ok{border-color:var(--ok);background:#ebf8f3;color:#12634f}.danger{border-color:var(--red);background:#fff0f1;color:#9d1a29}.checks{display:grid;gap:8px}.check{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:9px}.check b{min-width:24px}.archive{display:grid;gap:10px}.archive-row{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:8px}.archive-row h3{margin:0 0 4px;font-size:14px}.archive-row p{margin:0;color:var(--muted);font-size:11px}.sig{border:1px dashed #aebdca;border-radius:8px;width:100%;height:140px;touch-action:none;background:white}.status{font-size:11px;color:var(--muted)}.source-list{margin:0;padding-left:20px}.source-list a{color:var(--blue)}#printable{display:none}.report{background:#fff;color:#111;font-family:Arial,sans-serif}.page{position:relative;display:flex;flex-direction:column;width:210mm;min-height:297mm;padding:12mm 14mm 10mm;margin:0 auto 12px;background:white;box-shadow:0 2px 12px #0002;page-break-after:always;break-after:page}.doc-brand{display:flex;align-items:center;gap:2.2mm;color:#173247;margin-bottom:3mm;padding-bottom:2.5mm;border-bottom:1.5px solid #c20000}
+.doc-brand img{width:8mm;height:8mm;display:block}
+.doc-brand b{display:block;font-size:10px;letter-spacing:.9px;line-height:1}
+.doc-brand i{font-style:normal;color:#c20000}
+.doc-brand small{display:block;font-size:5.2px;font-weight:700;letter-spacing:1.6px;margin-top:.6mm}
+.doc-firm{margin-left:auto;font-size:8px;color:#444;text-align:right}
+.rsec{margin-top:2.4mm;break-inside:avoid}
+.rtable.safety td{font-size:8.5px}
+.rsec h2{display:flex;align-items:baseline;gap:1.6mm;margin:0 0 .8mm;padding:.8mm 1.6mm;background:#eef2f6;font-size:10px;break-after:avoid}
+.rsec .lit{font-weight:700;color:#c20000;min-width:4mm}
+.kv{width:100%;border-collapse:collapse;font-size:9px}
+.kv th{width:46mm;text-align:left;vertical-align:top;font-weight:700;padding:.6mm 2mm .6mm 0;color:#222}
+.kv td{vertical-align:top;padding:.6mm 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.kv tr{break-inside:avoid}
+.kv tr+tr th,.kv tr+tr td{border-top:1px solid #e3e7eb}
+.rbox.verdict{font-weight:700;font-size:10px}
+.rsec .rbox{margin-top:1mm}
+.sign-line{height:16mm;border-bottom:1px solid #777}
+.signs.one{grid-template-columns:1fr 1fr}
+.signs-sec{break-inside:avoid}
+.pipe-row{margin-bottom:8px}.pipe-row .pipe-inner{display:none}.pipe-row:has(option[value="custom"]:checked) .pipe-inner{display:flex}.pipe-row:has(option[value=""]:checked)+.pipe-row:has(option[value=""]:checked){display:none}
+.rsec.signs-sec{margin-top:auto;padding-top:5mm}
+.rtable td.nowrap{white-space:nowrap;width:22mm}
+.rtable tr{break-inside:avoid}
+.page:last-child{page-break-after:auto;break-after:auto}.report h1{text-align:center;font-size:15px;margin:0 0 2mm}.report h2{font-size:11px;background:#e8edf2;padding:1.6mm;margin:3mm 0 1.5mm;break-after:avoid}.meta{font-size:8.5px;text-align:center;margin-bottom:3mm}.rgrid{display:grid;grid-template-columns:43mm 1fr;gap:1mm 3mm;font-size:9.2px}.rgrid b{font-weight:700}.rbox{border:1px solid #999;padding:2mm;min-height:9mm;font-size:9.2px;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}.rtable{width:100%;border-collapse:collapse;font-size:8.5px;break-inside:avoid}.rtable td,.rtable th{border:1px solid #999;padding:1.3mm;text-align:left;vertical-align:top}.signs{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:6mm;break-inside:avoid}.signs img{width:100%;height:21mm;object-fit:contain;border-bottom:1px solid #777}.signs div{text-align:center;font-size:8.5px}.legal-note{font-size:7.5px;color:#444;margin-top:3mm}.badge{display:inline-block;border-radius:5px;padding:3px 7px;font-size:10px;background:#edf2f7;color:#4a5a6b}.badge.ready{background:#e8f7f1;color:#12634f}.badge.issued{background:#eaf1ff;color:#174e7b}@media(max-width:760px){.grid{grid-template-columns:1fr}.span2,.span3{grid-column:auto}.view{padding:12px}.top{padding:10px}.page{width:100%;min-height:auto;padding:15px;box-shadow:none}.rgrid{grid-template-columns:1fr}.archive-row{grid-template-columns:1fr}.btn{min-height:43px}}@media print{body{background:#fff;margin:0}main{padding:0!important;margin:0!important;max-width:none!important}.top,.tabs,.view{display:none!important}#printable{display:block!important}.page{box-shadow:none;margin:0;width:auto;min-height:270mm;height:auto;padding:0;overflow:visible;display:flex;flex-direction:column}.report{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.contact-suggestions{display:grid;gap:5px}.contact-suggestions[hidden]{display:none}.contact-suggestions button{text-align:left;border:1px solid #cfd9e2;border-radius:8px;background:#f4f8fb;padding:9px;color:var(--ink)}.contact-suggestions button small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.advanced-card>summary,.subdetails>summary{cursor:pointer;font-weight:750;color:var(--blue);padding:4px 0}.advanced-card[open]>summary,.subdetails[open]>summary{margin-bottom:14px}.subdetails{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.subdetails>summary{font-size:12px;color:var(--muted)}
+
+/* The action bar and tabs occupy their own rows; only the form scrolls. */
+@media screen{
+ html{height:100%}body{height:100%;display:flex;flex-direction:column;overflow:hidden}
+ .top{position:static;flex-wrap:nowrap;flex-shrink:0;padding:6px 10px;gap:6px;overflow-x:auto}
+ .top strong{font-size:13px;white-space:nowrap}
+ .top .status{max-width:160px;line-height:1.2}
+ .top .btn{min-height:44px;padding:7px 10px;white-space:nowrap;flex-shrink:0}
+ .tabs{flex-shrink:0;padding:4px 10px;gap:5px}
+ .tabs button{min-height:44px;padding:7px 10px;flex-shrink:0}
+ body>main{flex:1;min-height:0;overflow:auto;scroll-padding-top:12px}
+}
+@media screen and (max-width:760px){
+ .top{padding:4px 6px;gap:4px}
+ .top strong{font-size:12px}
+ .top .spacer{display:none}.top .status{position:fixed;bottom:5px;right:8px;z-index:6;background:#fff;padding:3px 7px;border:1px solid var(--line);border-radius:6px;font-size:10px;max-width:270px;pointer-events:none}
+ .top .btn{font-size:12px;padding:6px 8px}
+ .top #new{margin-left:auto}
+ .tabs{padding:3px 6px}
+ .tabs button{font-size:12px}
+ .view{padding:8px}.card{padding:14px}
+}
+.database-tools h2{margin-bottom:10px}.database-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.database-filters .btn{min-height:44px;font-size:12px}.database-filters b{margin-left:5px}.database-search{display:grid;grid-template-columns:2fr 1fr;gap:10px}.database-tools #archive-count{margin:10px 0 0}.archive-row .toolbar{align-content:center}.archive-row h3{margin-top:7px}.archive-row p{margin-top:5px}body>main{padding-bottom:30px}
+@media(max-width:500px){.database-search{grid-template-columns:1fr}.database-filters{gap:4px}.database-filters .btn{padding:6px 8px;font-size:11px}}
+/* Keep the report wide and combine section navigation with actions on desktop. */
+@media screen {
+ .view{max-width:none;width:100%;padding:12px 16px}
+ .card{padding:16px;margin-bottom:12px}
+ .top .btn{min-height:38px;padding:7px 10px}
+ .tabs{padding:4px 8px;gap:4px}
+ .tabs button{min-height:38px;padding:7px 10px}
+ body>main{padding-bottom:8px}
+}
+@media screen and (min-width:1100px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+ .tabs{grid-column:1;grid-row:1;min-width:0;align-items:center}
+ .top{grid-column:2;grid-row:1;min-width:0;padding:4px 8px;gap:5px}
+ .top .spacer{display:none}
+ .top .status{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body>main{grid-column:1/-1;grid-row:2}
+}
+@media screen and (max-width:760px){
+ .view{padding:8px}
+ .card{padding:12px}
+ .top .btn,.tabs button{min-height:44px}
+}
+@media screen and (pointer:coarse){.top .btn,.tabs button{min-height:44px}}
+.example-notice{margin:8px 16px;font-size:12px}.example-notice[hidden]{display:none}.example-mark{border:2px solid #9b5900;color:#734200;padding:2mm;font-weight:700}.example-stamp{position:absolute;top:45%;left:0;right:0;text-align:center;pointer-events:none;opacity:.08;font:bold 70px Arial;transform:rotate(-30deg)}@media print{.example-notice{display:none!important}}
+
+.profile-strip{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:12px;border:1px solid #dce3ea;border-radius:10px;background:#eef4fa}.profile-strip>div{flex:1;min-width:0}.profile-strip b,.profile-strip span{display:block}.profile-strip span{font-size:12px;color:#536274;margin-top:3px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section-heading h2{margin:0;font-size:19px}.section-heading p{margin:4px 0}.measure-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.measure-columns .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.measure-columns .grid>label:nth-child(3){grid-column:1/-1}.plan-badge{font-size:12px;color:#00539b;font-weight:600;margin-left:8px}.inline-action{width:fit-content;border:0;background:none;color:#00539b;padding:4px 0;cursor:pointer;text-align:left;font-size:11px;font-weight:600}.profile-caution{font-size:12px;color:#75521e;background:#fff8eb;border-radius:8px;padding:10px}.flow-next{display:flex;justify-content:flex-end;margin:12px 0}.advanced-card>summary{font-size:13px}.advanced-card:not([open]){padding-top:10px;padding-bottom:10px}.measure-columns .card{margin-bottom:12px}#profile .grid{margin-top:10px}#checks-details>summary{cursor:pointer;font-size:12px;color:#536274}#report-preview{overflow:auto}#check-summary{font-size:12px}#report-preview .report{margin-top:16px}#profile-status{font-size:13px}
+@media(max-width:760px){.measure-columns{grid-template-columns:1fr;gap:0}.profile-strip{flex-wrap:wrap;padding:10px}.profile-strip>div{flex-basis:100%}.section-heading{align-items:flex-start}.measure-columns .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.measure-columns input{min-width:0}.profile-strip .btn{font-size:12px}.section-heading .btn{font-size:12px;flex-shrink:0}}
+.form-extras{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-extras>details[open]{grid-column:1/-1}@media(max-width:760px){.form-extras{grid-template-columns:1fr}}
+
+/* Spektra · spoločná téma (docs/spektra-theme.css): rovnaké tlačidlá a záložky ako v Spektra Servis. */
+.btn{border-radius:10px;font-weight:650}
+.secondary{background:#fff;color:var(--ink);border:1px solid #dce1e7}
+.secondary:hover,.ghost:hover{background:#f6f8fa}
+.primary:hover{background:#990000}
+.tabs button{background:#fff;border:1px solid #dce1e7;color:#283748;border-radius:999px;font-weight:650}
+.tabs button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{border-radius:13px}
+/* Profil revízie a podobné bloky: neutrálne ako v Spektre, bez modrého podfarbenia. */
+.profile-strip{background:#f6f8fa;border-color:var(--line)}
+label{font-size:12.5px}
+
+/* Tmavý režim – ručné doladenie (zvyšok generuje tools/dark-theme.cjs nižšie). Správa .report ostáva svetlá. */
+@media screen{html[data-theme="dark"] .tabs button.active{background:#e6edf3;border-color:#e6edf3;color:#173247}html[data-theme="dark"] summary{color:#9cc8ff}html[data-theme="dark"] .report{color-scheme:light}}
+
+[hidden]{display:none!important}
+.stage{border:1px solid var(--line,#d7dde3);border-radius:10px;padding:8px 12px 4px;margin:10px 0}
+.stage legend{font-weight:700;padding:0 6px}
+.stage .grid{grid-template-columns:1fr 1fr}
+.rbox.verdict{font-weight:700;font-size:10.5px}
+.rbox.verdict.ok{border-left:4px solid #1a7f37}
+.rbox.verdict.bad{border-left:4px solid #c20000}
+.report .signs img{max-height:18mm;display:block;margin:0 auto}
+/*spektra-dark-start*/
+/* Vygenerované nástrojom tools/dark-theme.cjs – neupravujte ručne. */
+@media screen{
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"]{--ink:#d4dce6;--muted:#b1b8c0;--line:#3f4851;--bg:#1b2127}
+:where(html[data-theme="dark"]) .top{background:#212a33}
+:where(html[data-theme="dark"]) .secondary{background:#151c23;color:#bbcede}
+:where(html[data-theme="dark"]) .ghost{background:#212a33}
+:where(html[data-theme="dark"]) .tabs{background:#212a33}
+:where(html[data-theme="dark"]) .tabs button{background:#181d22;color:#b9c0c8}
+:where(html[data-theme="dark"]) .card{background:#212a33}
+:where(html[data-theme="dark"]) label{color:#bcc3cb}
+:where(html[data-theme="dark"]) input,:where(html[data-theme="dark"]) select,:where(html[data-theme="dark"]) textarea{border:1px solid #424c55;background:#212a33}
+:where(html[data-theme="dark"]) input:required:invalid,:where(html[data-theme="dark"]) select:required:invalid,:where(html[data-theme="dark"]) textarea:required:invalid{border-color:#60474a}
+:where(html[data-theme="dark"]) .notice{background:#282218;color:#ded0ba}
+:where(html[data-theme="dark"]) .ok{background:#16241e;color:#c3e2db}
+:where(html[data-theme="dark"]) .danger{background:#2b1a1b}
+:where(html[data-theme="dark"]) .archive-row{background:#212a33}
+:where(html[data-theme="dark"]) .sig{border:1px dashed #4b545d;background:#212a33}
+:where(html[data-theme="dark"]) .badge{background:#171d23;color:#bdc4cc}
+:where(html[data-theme="dark"]) .badge.ready{background:#14211c;color:#c3e2db}
+:where(html[data-theme="dark"]) .badge.issued{background:#181d27;color:#bbcede}
+:where(html[data-theme="dark"]) .contact-suggestions button{border:1px solid #424c55;background:#1a242b}
+@media screen and (max-width:760px){:where(html[data-theme="dark"]) .top .status{background:#212a33}}
+:where(html[data-theme="dark"]) .profile-strip{border:1px solid #3f4851;background:#171f27}
+:where(html[data-theme="dark"]) .profile-strip span{color:#b9c0c8}
+:where(html[data-theme="dark"]) .profile-caution{color:#ded0ba;background:#282218}
+:where(html[data-theme="dark"]) #checks-details>summary{color:#b9c0c8}
+:where(html[data-theme="dark"]) .secondary{background:#212a33;border:1px solid #42484f}
+:where(html[data-theme="dark"]) .secondary:hover,:where(html[data-theme="dark"]) .ghost:hover{background:#1e2329}
+:where(html[data-theme="dark"]) .tabs button{background:#212a33;border:1px solid #42484f;color:#cbd3dd}
+:where(html[data-theme="dark"]) .profile-strip{background:#1e2329}
+:where(html[data-theme="dark"]) .stage{border:1px solid var(--line,#434a50)}
+}
+/*spektra-dark-end*/
+</style>
+</head>
+<body>
+<header class="top"><strong title="Tlakové skúšky · protokoly">Skúšky</strong><span id="save-status" class="status">Pripravené</span><span class="spacer"></span><button class="btn ghost" id="new">Nová</button><button class="btn secondary" id="duplicate">Kópia</button><button class="btn primary" id="save">Uložiť</button><button class="btn secondary" id="print">Tlač / PDF</button></header>
+<nav class="tabs" aria-label="Časti protokolu"><button data-tab="archive" class="active">Databáza</button><button data-tab="form">1. Zákazka</button><button data-tab="test">2. Skúška</button><button data-tab="preview">3. Výstup</button></nav>
+<main><input data-field="autoPlan" type="checkbox" hidden checked><input data-field="autoConclusion" type="checkbox" hidden checked>
+<section id="form" class="view"><div class="card"><h2>Druh skúšky</h2><div class="grid"><label class="span2">Skúška<select data-field="testType" id="test-type"></select></label><label>Dátum skúšky<input data-field="inspectionDate" type="date" required></label></div><p class="hint" id="type-note"></p></div>
+<div class="card"><h2>Objednávateľ a miesto</h2><label hidden style="display:none">Zákazník z adresára<select id="customer-select"><option value="">Nový / ručné zadanie</option></select></label><div class="grid"><label>Meno / názov zákazníka – stačia aj iniciály alebo adresa<input data-field="customerName" autocomplete="off" required><span id="customer-suggestions" class="contact-suggestions" hidden></span></label><label>Telefón<input data-field="phone"></label><label>E-mail<input data-field="email" type="email"></label><label class="span2">Ulica a číslo<input data-field="street" autocomplete="off"><span id="address-suggestions" class="contact-suggestions" hidden></span></label><label>Obec<input data-field="city"></label><label class="span3">Stavba / objekt a miesto skúšky<input data-field="inspectionPlace" placeholder="Napr. Rodinný dom, Hlavná 12, Rajec – 1. NP"></label></div></div>
+<details class="card advanced-card"><summary>Firma, číslo protokolu a technik</summary><div class="grid"><label>Firma<input data-field="company"></label><label>IČO<input data-field="ico" inputmode="numeric"></label><label>Prítomný za objednávateľa<input data-field="participant"></label><label>Číslo protokolu<input data-field="reportNo" required></label><label>Stav protokolu<select data-field="state"><option value="draft">Rozpracovaný</option><option value="ready">Na kontrolu</option><option value="issued">Vydaný</option></select></label><label>Skúšku vykonal<input data-field="technician"></label><label class="span3">Firma, ktorá skúšku vykonala<input data-field="employerName"></label></div></details></section>
+<section id="test" class="view">
+<div class="card" id="system-card"><h2>Skúšaný systém</h2><div class="grid"><label class="span3">Rozsah / skúšaný úsek<textarea data-field="scope" maxlength="1200" placeholder="Napr. rozvod studenej a teplej vody v 1. NP od hlavného uzáveru po výtokové armatúry"></textarea></label>
+<label class="pt-only">Materiál potrubia<select data-field="material"><option>PP-R</option><option>PE-X</option><option>PE-RT</option><option>Viacvrstvové PE-X/AL/PE</option><option>Meď</option><option>Oceľ pozinkovaná</option><option>Nerez (lisovaná)</option><option>Iné</option></select></label><label class="pt-only flush-only">Dĺžka potrubia [m]<input data-field="pipeLength" type="number" step="0.1" min="0"></label><label class="pt-only">Najvyšší prevádzkový tlak [bar]<input data-field="operatingPressure" type="number" step="0.1" min="0"></label>
+<label class="tank-only">Druh nádrže<select data-field="tankKind"><option>Žumpa</option><option>Septik</option><option>Domová čistiareň odpadových vôd</option><option>Akumulačná nádrž</option></select></label><label class="tank-only">Materiál nádrže<select data-field="tankMaterial"><option>Betón / železobetón</option><option>Plast</option><option>Sklolaminát</option></select></label><label class="tank-only">Objem nádrže [m³]<input data-field="tankVolume" type="number" step="0.1" min="0"></label><label class="tank-only">Plocha hladiny [m²]<input data-field="tankLevelArea" type="number" step="0.01" min="0"></label><label class="tank-only">Zmáčaná plocha (dno + steny) [m²]<input data-field="tankWettedArea" type="number" step="0.01" min="0"></label></div></div>
+<div class="card"><h2>Podmienky a meradlo</h2><div class="grid"><label class="pt-only flush-only">Skúšobné médium<select data-field="medium"><option>Pitná voda</option><option>Voda</option><option>Zmes vody a vzduchu (impulzný preplach)</option></select></label><label>Teplota okolia [°C]<input data-field="ambientTemp" type="number" step="0.5"></label><label class="pt-only">Teplota média [°C]<input data-field="mediumTemp" type="number" step="0.5"></label><label class="span2 pt-only tank-only">Meradlo – typ a výrobné číslo<input data-field="gauge" placeholder="Napr. digitálny manometer, v. č. …"></label><label class="pt-only">Rozlíšenie meradla [bar]<input data-field="gaugeResolution" type="number" step="0.001" min="0"></label><label class="span3 pt-only tank-only">Kalibrácia / platnosť<input data-field="gaugeCalibration"></label></div></div>
+<div class="card pt-only"><h2>Priebeh tlakovej skúšky</h2><p class="hint">Hodnoty sú predvyplnené podľa normy a skúška ako vyhovujúca. Zadaj čas začiatku a prepíš, čo sa líši – časy fáz sa dopočítajú.</p><div class="grid"><label>Skúšobný tlak [bar]<input data-field="testPressure" type="number" step="0.1" min="0"></label><label>Čas začiatku<input data-field="startTime" type="time"></label><label class="floor-only">Tlak počas zalievania poterom [bar]<input data-field="screedPressure" type="number" step="0.1" min="0"></label></div>
+<div id="stages"></div><p class="hint" id="plan-source"></p><button type="button" class="btn ghost" id="reset-plan">Obnoviť hodnoty podľa normy</button></div>
+<div class="card tank-only"><h2>Priebeh skúšky vodotesnosti</h2><p class="hint">Nádrž sa naplní po pracovnú hladinu, nechá sa nasiaknuť a potom sa meria pokles hladiny. Strata vody sa vypočíta z poklesu a plochy hladiny.</p><div class="grid"><label>Naplnenie – dátum a čas<input data-field="tankFilledAt" type="datetime-local"></label><label>Nasiaknutie [h]<input data-field="tankSoakHours" type="number" step="1" min="0"></label><label>Trvanie skúšky [h]<input data-field="tankTestHours" type="number" step="1" min="0"></label><label>Hladina na začiatku [mm]<input data-field="tankLevelStart" type="number" step="1"></label><label>Hladina na konci [mm]<input data-field="tankLevelEnd" type="number" step="1"></label><label>Korekcia – výpar / zrážky [mm]<input data-field="tankCorrection" type="number" step="1"></label><label>Povolená strata [l/m² zmáčanej plochy]<input data-field="tankLimit" type="number" step="0.01" min="0" placeholder="podľa projektu"></label></div><p class="notice" id="tank-calc"></p></div>
+<div class="card flush-only"><h2>Priebeh preplachu</h2><div class="grid"><label class="span2">Preplachované úseky<input data-field="flushSections" placeholder="Napr. stúpačky S1–S3, rozvody 1. a 2. NP"></label><label>Počet otvorených odberných miest<input data-field="flushPoints" type="number" step="1" min="0"></label><label>Trvanie preplachu [min]<input data-field="flushMinutes" type="number" step="1" min="0"></label><label>Prietok / rýchlosť<input data-field="flushFlow" placeholder="Napr. 2 m/s, 25 l/min"></label><label class="flushheating-only">Filtre a lapače nečistôt<select data-field="flushFilters"><option>Vyčistené</option><option>Nevzťahuje sa</option></select></label><label class="span2 flushheating-only">Úprava vody / inhibítor<input data-field="flushTreatment" placeholder="Napr. naplnené upravenou vodou, inhibítor …"></label><label class="span3">Stav vody na výstupe<select data-field="flushWaterState"><option>Čistá, bez mechanických nečistôt a zákalu</option><option>S nečistotami – preplach treba zopakovať</option></select></label></div></div>
+<div class="card"><h2>Výsledok</h2><div class="grid"><label>Netesnosti / priesaky<select data-field="leaks"><option value="none">Nezistené</option><option value="found">Zistené</option></select></label><label class="span2">Vyhodnotenie<input id="verdict-view" readonly></label><label class="span3">Záver<textarea data-field="conclusion" maxlength="1500"></textarea></label><label class="span3">Poznámky<textarea data-field="notes" maxlength="2000"></textarea></label></div></div>
+</section>
+<section id="preview" class="view"><details class="card advanced-card" open><summary>Podpisy · technik a zákazník</summary><div class="grid"><label>Podpis technika<canvas class="sig" id="tech-sign"></canvas><button type="button" class="btn ghost clear-sign" data-target="tech-sign">Vymazať podpis</button></label><label>Podpis zákazníka – ak ostane prázdny, v PDF bude voľné miesto na podpis<canvas class="sig" id="customer-sign"></canvas><button type="button" class="btn ghost clear-sign" data-target="customer-sign">Vymazať podpis</button></label></div></details><div class="card"><h2>Kontrola pred tlačou</h2><div id="check-summary" class="notice"></div><div id="check-list" class="checks"></div></div><div class="toolbar"><button class="btn primary" id="preview-print">Tlač / uložiť PDF</button></div><details class="card advanced-card" style="margin-top:12px"><summary>Náhľad dokumentu</summary><div id="preview-host"></div></details></section>
+<section id="archive" class="view active"><div class="card database-tools"><h2>Databáza protokolov skúšok</h2><div id="archive-filters" class="database-filters" role="group" aria-label="Filtrovať podľa stavu"></div><div class="database-search"><label>Vyhľadať protokol<input id="archive-search" type="search" placeholder="Číslo, zákazník, iniciály alebo adresa"></label><label>Druh skúšky<select id="archive-type"><option value="">Všetky skúšky</option></select></label></div><p id="archive-count" class="muted" aria-live="polite"></p><details class="subdetails"><summary>Záloha databázy – export / import</summary><div class="toolbar"><button class="btn secondary" id="export-all">Export JSON</button><label class="btn ghost" style="display:inline-block">Import JSON<input id="import-all" type="file" accept="application/json" hidden></label></div></details></div><div id="archive-list"></div></section>
+</main>
+<div id="printable" class="report"></div>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fields=()=>Object.fromEntries($$('[data-field]').map(el=>[el.dataset.field,el.type==='checkbox'?el.checked:el.value]));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(String(v??'').replace(',','.').trim());return String(v??'').trim()===''||!Number.isFinite(n)?null:n;};
+const fmt=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}. ${+m[2]}. ${m[1]}`:'—';};
+const round=(v,d=1)=>Math.round(v*10**d)/10**d;
+const bar=v=>v===null||v===undefined||v===''?'—':String(v).replace('.',',')+' bar';
+let customers=[],reports=[],settings={},currentId='',currentVersion='',createdAt='',savedSnapshot='',pendingSnapshot='',saving=false,initialized=false,databaseFilter='all',signatures={tech:'',customer:''},suggestionRows=[];
+
+/* ---------- Druhy skúšok a ich postup podľa noriem ----------
+   Predvolené hodnoty sú bežný postup k uvedenej norme. Technik ich môže upraviť
+   podľa projektu, výrobcu potrubného systému alebo požiadavky investora. */
+const METAL=/Meď|Oceľ|Nerez/;
+const TYPES={
+ water:{label:'Vodovod – tlaková skúška',norm:'STN EN 806-4',title:'PROTOKOL O TLAKOVEJ SKÚŠKE VODOVODNÉHO POTRUBIA',kind:'pressure',medium:'Pitná voda',op:'6',
+  note:'Skúška vodou pred zakrytím potrubia. Plastové a viacvrstvové potrubia: dvojstupňová skúška (predskúška a hlavná skúška), kovové: jednostupňová.'},
+ heating:{label:'Vykurovanie – tlaková skúška',norm:'STN EN 14336',title:'PROTOKOL O TLAKOVEJ SKÚŠKE VYKUROVACEJ SÚSTAVY',kind:'pressure',medium:'Voda',op:'3',
+  note:'Skúšobný tlak 1,3-násobok najvyššieho prevádzkového tlaku, najmenej o 1 bar vyšší. Pred skúškou odpojte alebo uzavrite prvky s nižším dovoleným tlakom (expanzná nádoba, poistný ventil).'},
+ floor:{label:'Podlahové vykurovanie – skúška tesnosti',norm:'STN EN 1264-4',title:'PROTOKOL O SKÚŠKE TESNOSTI PODLAHOVÉHO VYKUROVANIA',kind:'pressure',medium:'Voda',op:'3',
+  note:'Skúška vodou pred zaliatím poterom: dvojnásobok prevádzkového tlaku, najmenej 6 bar, 24 hodín. Počas zalievania poterom zostáva sústava pod tlakom.'},
+ flushWater:{label:'Preplach vodovodu',norm:'STN EN 806-4',title:'PROTOKOL O PREPLACHU VODOVODNÉHO POTRUBIA',kind:'flush',medium:'Pitná voda',
+  note:'Preplach pitnou vodou po tlakovej skúške a pred uvedením do prevádzky, po úsekoch od hlavného uzáveru, kým nevyteká čistá voda.'},
+ flushHeating:{label:'Preplach vykurovacej sústavy',norm:'STN EN 14336',title:'PROTOKOL O PREPLACHU VYKUROVACEJ SÚSTAVY',kind:'flush',medium:'Voda',
+  note:'Preplach pred napustením sústavy prevádzkovou (upravenou) vodou; vyčistite filtre a lapače nečistôt.'},
+ tank:{label:'Vodotesnosť žumpy / septiku',norm:'STN 75 0905',title:'PROTOKOL O SKÚŠKE VODOTESNOSTI NÁDRŽE',kind:'tank',
+  note:'Nádrž sa naplní vodou po pracovnú hladinu, nechá sa nasiaknuť a počas skúšky sa sleduje pokles hladiny a priesaky na vonkajšom povrchu.'}
+};
+function plan(d){
+ const t=TYPES[d.testType]||TYPES.water,op=num(d.operatingPressure)??num(t.op)??0;
+ if(d.testType==='water'){
+  if(METAL.test(d.material||''))return {testPressure:11,stages:[['Skúška tesnosti',30,0]],source:'STN EN 806-4 – kovové potrubie: skúšobný tlak 11 bar (1,1 MPa), 30 min, bez poklesu tlaku a bez netesností.'};
+  return {testPressure:11,stages:[['Predskúška – natlakovanie a ustálenie (doplňovanie tlaku)',30,null],['Predskúška',30,0.6],['Hlavná skúška',120,0.2]],source:'STN EN 806-4 – plastové a viacvrstvové potrubie: skúšobný tlak 11 bar (1,1 MPa); predskúška pokles ≤ 0,6 bar za 30 min, hlavná skúška pokles ≤ 0,2 bar za 120 min.'};
+ }
+ if(d.testType==='heating'){const p=round(Math.max(op*1.3,op+1));return {testPressure:p,stages:[['Natlakovanie a ustálenie',30,null],['Skúška tesnosti',60,0.2]],source:`STN EN 14336 – skúšobný tlak 1,3 × ${String(op).replace('.',',')} bar, najmenej +1 bar = ${String(p).replace('.',',')} bar; povolený pokles uprav podľa projektu / výrobcu.`};}
+ if(d.testType==='floor'){const p=round(Math.max(op*2,6));return {testPressure:p,stages:[['Skúška tesnosti pred zaliatím poterom',1440,null]],screed:op||'',source:`STN EN 1264-4 – skúšobný tlak 2 × ${String(op).replace('.',',')} bar, najmenej 6 bar = ${String(p).replace('.',',')} bar, 24 h, bez netesností.`};}
+ return {testPressure:'',stages:[],source:''};
+}
+
+/* ---------- Pomocné výpočty ---------- */
+function addMinutes(t,m){const [h,mm]=String(t||'').split(':').map(Number),n=Number(m);if(!Number.isFinite(h)||!Number.isFinite(mm)||!Number.isFinite(n))return '';const x=((h*60+mm+n)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');}
+function stageList(d){const out=[];let t=d.startTime||'';for(const n of [1,2,3]){const name=String(d[`st${n}Name`]||'').trim();if(!name)continue;const minutes=num(d[`st${n}Minutes`]),from=t,to=t&&minutes!==null?addMinutes(t,minutes):'';t=to;const start=num(d[`st${n}Start`]),end=num(d[`st${n}End`]),limit=num(d[`st${n}Limit`]),drop=start!==null&&end!==null?round(start-end,3):null;
+ const ok=drop===null?null:limit===null?true:drop<=limit+1e-9;out.push({n,name,minutes,from,to,start,end,limit,drop,ok});}return out;}
+function tankCalc(d){const s=num(d.tankLevelStart),e=num(d.tankLevelEnd),corr=num(d.tankCorrection)??0,area=num(d.tankLevelArea),wet=num(d.tankWettedArea),limit=num(d.tankLimit);
+ if(s===null||e===null)return null;const drop=round(s-e-corr,1),loss=area?round(Math.max(drop,0)*area,1):null,perM2=loss!==null&&wet?round(loss/wet,2):null;
+ const ok=limit!==null&&perM2!==null?perM2<=limit+1e-9:drop<=0;return {drop,loss,perM2,limit,ok};}
+function verdict(d){
+ const t=TYPES[d.testType]||TYPES.water;if(d.leaks==='found')return 'Nevyhovela';
+ if(t.kind==='pressure'){const st=stageList(d);if(!st.length||st.some(s=>s.drop===null))return 'Neúplné meranie';return st.every(s=>s.ok)?'Vyhovela':'Nevyhovela';}
+ if(t.kind==='tank'){const c=tankCalc(d);if(!c)return 'Neúplné meranie';return c.ok?'Vyhovela':'Nevyhovela';}
+ return /^Čistá/.test(d.flushWaterState||'')?'Vyhovel':'Nevyhovel';
+}
+function autoConclusion(d){const t=TYPES[d.testType]||TYPES.water,v=verdict(d);
+ if(t.kind==='flush')return v==='Vyhovel'?'Preplach bol vykonaný, na výstupe vyteká čistá voda bez mechanických nečistôt. Potrubie je pripravené na uvedenie do prevádzky.':'Preplach treba zopakovať – na výstupe sa vyskytujú nečistoty.';
+ if(t.kind==='tank')return v==='Vyhovela'?`${d.tankKind||'Nádrž'} je vodotesná – skúška vodotesnosti podľa ${t.norm} vyhovela.`:v==='Nevyhovela'?`${d.tankKind||'Nádrž'} nie je vodotesná – skúška vodotesnosti nevyhovela. Netesnosti treba odstrániť a skúšku zopakovať.`:'';
+ return v==='Vyhovela'?`Tlaková skúška podľa ${t.norm} vyhovela. Potrubie je tesné.`:v==='Nevyhovela'?'Tlaková skúška nevyhovela. Netesnosti treba odstrániť a skúšku zopakovať.':'';}
+function nextNo(){const y=new Date().getFullYear(),re=new RegExp('^TS-'+y+'-(\\d+)$');const max=reports.reduce((m,r)=>{const x=String(r.reportNo||'').match(re);return x?Math.max(m,+x[1]):m;},0);return `TS-${y}-${String(max+1).padStart(3,'0')}`;}
+const operator=d=>String(d.company||d.customerName||'').trim();
+const address=d=>[d.street,d.city].map(x=>String(x||'').trim()).filter(Boolean).join(', ');
+
+/* ---------- Formulár ---------- */
+function setFields(d={}){$$('[data-field]').forEach(el=>{const v=d[el.dataset.field];if(el.type==='checkbox')el.checked=v===undefined?el.defaultChecked:v!==false;else el.value=v??(el.tagName==='SELECT'?(el.options[0]?.value??''):'');});signatures={tech:d.techSignature||'',customer:d.customerSignature||''};restoreSigns();refresh();}
+function payload(){return {...fields(),techSignature:signatures.tech,customerSignature:signatures.customer};}
+function applyPlan(force){const d=fields();if(!force&&!d.autoPlan)return;const t=TYPES[d.testType]||TYPES.water;if(t.kind!=='pressure')return;const p=plan(d);const set=(k,v)=>{const el=$(`[data-field="${k}"]`);if(el)el.value=v??'';};
+ set('testPressure',p.testPressure);for(const n of [1,2,3]){const s=p.stages[n-1];set(`st${n}Name`,s?s[0]:'');set(`st${n}Minutes`,s?s[1]:'');set(`st${n}Limit`,s&&s[2]!==null?s[2]:'');set(`st${n}Start`,s?p.testPressure:'');set(`st${n}End`,s?p.testPressure:'');}
+ if(d.testType==='floor')set('screedPressure',p.screed);if(force)$('[data-field="autoPlan"]').checked=true;}
+function renderStages(){const d=fields(),st=stageList(d);const host=$('#stages');const used=[1,2,3].filter(n=>String(d[`st${n}Name`]||'').trim());
+ host.innerHTML=used.map(n=>{const s=st.find(x=>x.n===n)||{};return `<fieldset class="stage"><legend>${n}. ${esc(d[`st${n}Name`])}</legend><div class="grid"><label>Trvanie [min]<input data-stage="st${n}Minutes" type="number" step="1" min="0" value="${esc(d[`st${n}Minutes`])}"></label><label>Tlak na začiatku [bar]<input data-stage="st${n}Start" type="number" step="0.01" value="${esc(d[`st${n}Start`])}"></label><label>Tlak na konci [bar]<input data-stage="st${n}End" type="number" step="0.01" value="${esc(d[`st${n}End`])}"></label><label>Povolený pokles [bar]<input data-stage="st${n}Limit" type="number" step="0.01" min="0" value="${esc(d[`st${n}Limit`])}" placeholder="bez limitu – vizuálne"></label></div><p class="hint">${s.from?`Čas ${s.from}–${s.to} · `:''}Pokles: ${s.drop===null||s.drop===undefined?'—':String(s.drop).replace('.',',')+' bar'} · ${s.ok===null||s.ok===undefined?'zadaj tlaky':s.ok?'vyhovuje':'nevyhovuje'}</p></fieldset>`;}).join('');}
+function refresh(){const d=fields(),t=TYPES[d.testType]||TYPES.water;
+ document.body.dataset.kind=t.kind;document.body.dataset.type=d.testType;
+ $$('.pt-only,.tank-only,.flush-only,.floor-only,.flushheating-only').forEach(el=>{const c=el.classList;let show=(t.kind==='pressure'&&c.contains('pt-only'))||(t.kind==='tank'&&c.contains('tank-only'))||(t.kind==='flush'&&c.contains('flush-only'));if(c.contains('floor-only'))show=d.testType==='floor';if(c.contains('flushheating-only'))show=d.testType==='flushHeating';el.hidden=!show;});
+ $('#type-note').textContent=`${t.norm} · ${t.note}`;
+ if(t.kind==='pressure'){renderStages();$('#plan-source').textContent=plan(d).source;}
+ if(t.kind==='tank'){const c=tankCalc(d);$('#tank-calc').textContent=c?`Pokles hladiny ${String(c.drop).replace('.',',')} mm${c.loss!==null?` · strata vody ${String(c.loss).replace('.',',')} l`:''}${c.perM2!==null?` · ${String(c.perM2).replace('.',',')} l/m² zmáčanej plochy`:''} · ${c.ok?'vyhovuje':'nevyhovuje'}`:'Zadaj hladinu na začiatku a na konci skúšky.';}
+ const v=verdict(d);$('#verdict-view').value=v;if(d.autoConclusion){const c=autoConclusion(d);if(c)$('[data-field="conclusion"]').value=c;}
+ renderChecks();}
+function hiddenStageFields(){/* stage values live in hidden data-field inputs so they save with the report */
+ const host=document.createElement('div');host.hidden=true;for(const n of [1,2,3])for(const k of ['Name','Minutes','Start','End','Limit']){const i=document.createElement('input');i.dataset.field=`st${n}${k}`;host.append(i);}$('main').append(host);}
+
+/* ---------- Kontrola a výstup ---------- */
+function missing(){const d=fields(),t=TYPES[d.testType]||TYPES.water,m=[];const need=(k,label)=>{if(!String(d[k]||'').trim())m.push(label);};
+ need('customerName','Meno / názov zákazníka');if(!address(d)&&!String(d.inspectionPlace||'').trim())m.push('Adresa alebo miesto skúšky');need('reportNo','Číslo protokolu');need('inspectionDate','Dátum skúšky');need('technician','Skúšku vykonal');need('scope','Rozsah / skúšaný úsek');
+ if(t.kind==='pressure'){need('gauge','Meradlo – typ a výrobné číslo');need('testPressure','Skúšobný tlak');need('startTime','Čas začiatku skúšky');if(stageList(d).some(s=>s.drop===null))m.push('Tlaky na začiatku a na konci fáz');}
+ if(t.kind==='tank'){need('tankLevelArea','Plocha hladiny');need('tankLevelStart','Hladina na začiatku');need('tankLevelEnd','Hladina na konci');need('tankTestHours','Trvanie skúšky');}
+ if(t.kind==='flush')need('flushSections','Preplachované úseky');
+ need('conclusion','Záver');return m;}
+function renderChecks(){const m=missing();$('#check-summary').textContent=m.length?`Treba doplniť ${m.length} ${m.length===1?'údaj':m.length<5?'údaje':'údajov'}.`:'Protokol je kompletný a pripravený na tlač.';$('#check-list').innerHTML=m.map(x=>`<div>• ${esc(x)}</div>`).join('');}
+const LOGO='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23c20000%22/%3E%3Cpath d=%22M16 73 H61 A9.5 9.5 0 0 0 61 54 H27 A9 9 0 0 1 27 36 H74 A8 8 0 0 1 82 44 V73%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%227.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2282%22 cy=%2224%22 r=%224.9%22 fill=%22%23fff%22/%3E%3C/svg%3E';
+function reportHtml(){const d=fields(),t=TYPES[d.testType]||TYPES.water,v=verdict(d);
+ const row=(label,value,optional)=>optional&&!String(value??'').trim()?'':`<tr><th>${esc(label)}</th><td>${esc(String(value??'').trim()||'—')}</td></tr>`;
+ const kv=(...r)=>`<table class="kv">${r.join('')}</table>`,sec=(title,body)=>`<section class="rsec"><h2>${esc(title)}</h2>${body}</section>`;
+ const brand=`<div class="doc-brand"><img src="${LOGO}" alt=""><span><b>SPEKTRA <i>i</i>NSTALL</b><small>HVAC SOLUTIONS</small></span><span class="doc-firm">${esc(d.employerName||settings.company||'Spektra install s.r.o.')}</span></div>`;
+ const mark=d.state==='issued'?'':'<div class="meta draft-mark"><b>PRACOVNÝ NÁHĽAD – NEVYDANÝ PROTOKOL</b></div>';
+ const footer=`${d.reportNo||'Bez čísla'} · ${operator(d)||'Bez objednávateľa'}`.replace(/["\\<>\r\n]/g,' ');
+ const sign=img=>img?`<img src="${img}" alt="">`:'<div class="sign-line"></div>';
+ let body='';
+ if(t.kind==='pressure'){const st=stageList(d);
+  body+=sec('Skúšaný systém',kv(row('Rozsah / úsek',d.scope),row('Materiál potrubia',d.material),row('Dĺžka potrubia',d.pipeLength?d.pipeLength+' m':'',true),row('Najvyšší prevádzkový tlak',bar(d.operatingPressure))));
+  body+=sec('Podmienky skúšky',kv(row('Skúšobné médium',d.medium),row('Teplota okolia / média',`${d.ambientTemp||'—'} °C / ${d.mediumTemp||'—'} °C`),row('Meradlo',d.gauge),row('Rozlíšenie / kalibrácia',`${d.gaugeResolution?String(d.gaugeResolution).replace('.',',')+' bar':'—'} · ${d.gaugeCalibration||'—'}`),row('Skúšobný tlak',bar(d.testPressure)),d.testType==='floor'?row('Tlak počas zalievania poterom',bar(d.screedPressure)):''));
+  body+=sec('Priebeh skúšky',`<table class="rtable"><tr><th>Fáza</th><th>Čas</th><th>Trvanie</th><th>Tlak začiatok</th><th>Tlak koniec</th><th>Pokles</th><th>Povolený</th><th>Výsledok</th></tr>${st.map(s=>`<tr><td>${esc(s.name)}</td><td class="nowrap">${esc(s.from&&s.to?s.from+'–'+s.to:'—')}</td><td class="nowrap">${s.minutes===null?'—':s.minutes>=120&&s.minutes%60===0?s.minutes/60+' h':s.minutes+' min'}</td><td class="nowrap">${bar(s.start)}</td><td class="nowrap">${bar(s.end)}</td><td class="nowrap">${bar(s.drop)}</td><td class="nowrap">${s.limit===null?'bez limitu':'≤ '+bar(s.limit)}</td><td>${s.ok===null?'—':s.ok?'vyhovuje':'nevyhovuje'}</td></tr>`).join('')}</table>`);
+ }
+ if(t.kind==='tank'){const c=tankCalc(d)||{};
+  body+=sec('Skúšaná nádrž',kv(row('Druh a materiál',`${d.tankKind||'—'} · ${d.tankMaterial||'—'}`),row('Popis / umiestnenie',d.scope),row('Objem',d.tankVolume?d.tankVolume+' m³':'',true),row('Plocha hladiny / zmáčaná plocha',`${d.tankLevelArea||'—'} m² / ${d.tankWettedArea||'—'} m²`)));
+  body+=sec('Priebeh skúšky',kv(row('Naplnenie vodou',d.tankFilledAt?fmt(d.tankFilledAt)+' '+String(d.tankFilledAt).slice(11,16):'',true),row('Nasiaknutie',d.tankSoakHours?d.tankSoakHours+' h':'—'),row('Trvanie skúšky',d.tankTestHours?d.tankTestHours+' h':'—'),row('Hladina začiatok / koniec',`${d.tankLevelStart||'—'} mm / ${d.tankLevelEnd||'—'} mm`),row('Korekcia výpar / zrážky',d.tankCorrection?d.tankCorrection+' mm':'',true),row('Pokles hladiny',c.drop===undefined?'—':String(c.drop).replace('.',',')+' mm'),row('Strata vody',c.loss===null||c.loss===undefined?'—':`${String(c.loss).replace('.',',')} l${c.perM2!==null?` (${String(c.perM2).replace('.',',')} l/m²)`:''}`),row('Povolená strata',d.tankLimit?String(d.tankLimit).replace('.',',')+' l/m²':'bez poklesu hladiny'),row('Meradlo hladiny',d.gauge,true)));
+ }
+ if(t.kind==='flush'){
+  body+=sec('Preplachovaný systém',kv(row('Rozsah',d.scope),row('Preplachované úseky',d.flushSections),row('Dĺžka potrubia',d.pipeLength?d.pipeLength+' m':'',true)));
+  body+=sec('Priebeh preplachu',kv(row('Médium',d.medium),row('Otvorené odberné miesta',d.flushPoints,true),row('Trvanie',d.flushMinutes?d.flushMinutes+' min':'',true),row('Prietok / rýchlosť',d.flushFlow,true),d.testType==='flushHeating'?row('Filtre a lapače nečistôt',d.flushFilters):'',d.testType==='flushHeating'?row('Úprava vody / inhibítor',d.flushTreatment,true):'',row('Stav vody na výstupe',d.flushWaterState)));
+ }
+ const ok=/^Vyhovel/.test(v);
+ return `<style>@page{size:A4;margin:11mm 14mm 13mm;@bottom-left{content:"${footer}";font:7.5px Arial,sans-serif;color:#444}@bottom-right{content:"Strana " counter(page) " / " counter(pages);font:7.5px Arial,sans-serif;color:#444}}</style>
+<div class="page doc">${brand}${mark}<h1>${esc(t.title)}</h1><div class="meta">podľa ${esc(t.norm)} · číslo protokolu <b>${esc(d.reportNo||'—')}</b> · dátum ${esc(fmt(d.inspectionDate))}</div>
+${sec('Objednávateľ a miesto skúšky',kv(row('Objednávateľ',operator(d)),row('Adresa',address(d),true),row('IČO',d.ico,true),row('Stavba / miesto skúšky',d.inspectionPlace||address(d)),row('Prítomný za objednávateľa',d.participant,true)))}
+${body}
+${sec('Výsledok',`<div class="rbox verdict ${ok?'ok':'bad'}">${esc(t.kind==='flush'?'Preplach':'Skúška')}: ${esc(v.toUpperCase())} · netesnosti / priesaky ${d.leaks==='found'?'zistené':'nezistené'}</div><div class="rbox">${esc(d.conclusion||'—')}</div>${String(d.notes||'').trim()?`<div class="rbox"><b>Poznámky:</b> ${esc(d.notes)}</div>`:''}`)}
+<section class="rsec signs-sec"><div class="signs"><div>${sign(signatures.tech)}${esc(d.technician||'Technik')}<br>skúšku vykonal – meno, podpis, pečiatka</div><div>${sign(signatures.customer)}${esc(d.participant||operator(d)||'Objednávateľ')}<br>za objednávateľa prevzal</div></div></section></div>`;}
+function renderPreview(){const html=reportHtml();$('#preview-host').innerHTML=`<div class="report">${html}</div>`;$('#printable').innerHTML=html;}
+function pdfName(d=fields()){const clean=v=>String(v||'').replace(/[\\/:*?"<>|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();return [clean(operator(d))||'Bez mena',clean(d.reportNo)||'bez-cisla'].join('-');}
+function printReport(){const m=missing();if(m.length){alert('PDF nemožno vytvoriť. Doplňte:\n• '+m.join('\n• '));showTab('preview');return;}renderPreview();const name=pdfName(),own=document.title;let top=null,topTitle='';try{if(parent!==window&&parent.document){top=parent.document;topTitle=top.title;}}catch{top=null;}document.title=name;if(top)top.title=name;const restore=()=>{document.title=own;if(top)top.title=topTitle;window.removeEventListener('afterprint',restore);};window.addEventListener('afterprint',restore);window.print();setTimeout(restore,60000);}
+
+/* ---------- Zákazníci a predchádzajúce protokoly ---------- */
+const normal=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const initials=v=>normal(v).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w[0]).join('');
+function matchesQuery(q,...texts){const query=normal(q).trim();if(query.length<2)return false;const tokens=query.split(/\s+/),hay=normal(texts.join(' ')),compact=query.replace(/[^a-z0-9]/g,'');return tokens.every(t=>hay.includes(t))||(compact.length>=2&&texts.some(t=>initials(t).startsWith(compact)));}
+function knownPlaces(){const out=new Map(),key=(n,a)=>normal(n)+'|'+normal(a);for(const r of [...reports].sort((a,b)=>String(b.inspectionDate||'').localeCompare(String(a.inspectionDate||'')))){const k=key(r.customerName,r.address);if((r.customerName||r.address)&&!out.has(k))out.set(k,{name:r.customerName,address:r.address,report:r});}
+ for(const c of customers){const k=key(c.name||c.company,c.address),p=out.get(k);if(p)p.customer=c;else out.set(k,{name:c.name||c.company,address:c.address,customer:c});}return [...out.values()];}
+function contactSearch(source){const host=$(source==='street'?'#address-suggestions':'#customer-suggestions'),other=$(source==='street'?'#customer-suggestions':'#address-suggestions'),q=String(fields()[source]||'');other.hidden=true;
+ if(normal(q).trim().length<2){host.hidden=true;host.innerHTML='';return;}
+ suggestionRows=knownPlaces().filter(p=>source==='street'?matchesQuery(q,p.address||''):matchesQuery(q,p.name||'',p.address||'',p.customer?.company||'')).slice(0,10);
+ host.innerHTML=suggestionRows.map((p,i)=>`<button type="button" data-place="${i}"><b>${esc(p.name||'Bez mena')}</b><small>${esc([p.address,p.customer?.phone].filter(Boolean).join(' • '))}</small>${p.report?`<small>Posledný protokol ${esc(p.report.reportNo)} · ${fmt(p.report.inspectionDate)}</small>`:''}</button>`).join('')||'<span class="hint">Nenašlo sa. Uloží sa nový zákazník.</span>';host.hidden=false;}
+const carried=['customerName','company','ico','phone','email','street','city','inspectionPlace','participant','scope','material','pipeLength','operatingPressure','tankKind','tankMaterial','tankVolume','tankLevelArea','tankWettedArea','gauge','gaugeResolution','gaugeCalibration','technician','employerName'];
+function fromReport(r){let old={};try{old=JSON.parse(r.payload)}catch{}const d=fields();for(const k of carried)if(old[k]!==undefined&&old[k]!=='')d[k]=old[k];$('#customer-select').value=r.customerId||'';setFields(d);applyPlan();refresh();changed();}
+function choosePlace(p){if(!p)return;for(const id of ['#customer-suggestions','#address-suggestions'])$(id).hidden=true;if(p.report){fromReport(p.report);return;}const c=p.customer,d=fields();const [street,...rest]=String(c.address||'').split(',');Object.assign(d,{customerName:c.name||c.company||'',company:c.company||'',ico:c.ico||'',phone:c.phone||'',email:c.email||'',street:c.street||street.trim(),city:c.city||rest.join(',').trim()});$('#customer-select').value=c.id||'';setFields(d);changed();}
+
+/* ---------- Ukladanie a databáza ---------- */
+function snapshot(){return JSON.stringify({p:payload(),c:$('#customer-select').value});}
+function setDirty(v){parent.postMessage({type:'spp-dirty',dirty:v},location.origin);}
+function changed(){if(!currentId)return;const dirty=snapshot()!==savedSnapshot;setDirty(dirty);$('#save-status').textContent=dirty?'Neuložené zmeny':'Uložené v databáze';}
+function canReplace(){return !saving&&(!currentId||snapshot()===savedSnapshot||confirm('Protokol má neuložené zmeny. Zahodiť ich?'));}
+function defaults(type){const t=TYPES[type]||TYPES.water;return {testType:type,inspectionDate:new Date().toISOString().slice(0,10),reportNo:nextNo(),state:'draft',technician:settings.technician||'',employerName:settings.company||'Spektra install s.r.o.',operatingPressure:t.op||'',medium:t.medium||'Voda',material:type==='water'?'PP-R':type==='floor'?'PE-RT':'PE-X',ambientTemp:'20',mediumTemp:'15',leaks:'none',autoPlan:true,autoConclusion:true,tankSoakHours:'24',tankTestHours:'24',tankCorrection:'0',flushWaterState:'Čistá, bez mechanických nečistôt a zákalu',flushFilters:type==='flushHeating'?'Vyčistené':'Nevzťahuje sa'};}
+function newReport(type){if(!canReplace())return false;currentId=crypto.randomUUID();currentVersion='';createdAt=new Date().toISOString();$('#customer-select').value='';setFields(defaults(type||fields().testType||'water'));applyPlan(true);refresh();savedSnapshot='';changed();showTab('form');return true;}
+function duplicate(){const d=fields();d.reportNo=nextNo();d.state='draft';d.inspectionDate=new Date().toISOString().slice(0,10);d.startTime='';currentId=crypto.randomUUID();currentVersion='';signatures={tech:'',customer:''};setFields(d);applyPlan(true);refresh();savedSnapshot='';changed();showTab('form');}
+function loadReport(id){if(!canReplace())return false;const r=reports.find(x=>x.id===id);if(!r)return false;let d={};try{d=JSON.parse(r.payload)}catch{}currentId=r.id;currentVersion=r.updatedAt;createdAt=r.createdAt||'';$('#customer-select').value=r.customerId||'';setFields(d);savedSnapshot=snapshot();changed();showTab('form');return true;}
+function save(){if(!currentId){alert('Najprv vytvorte nový protokol tlačidlom Nová.');return;}const d=fields();if(!String(d.reportNo||'').trim()){alert('Doplňte číslo protokolu.');return;}if(d.state!=='draft'&&missing().length){alert('Doplňte údaje v časti Kontrola, alebo uložte protokol ako Rozpracovaný.');showTab('preview');return;}
+ const r={id:currentId,reportNo:d.reportNo,customerId:$('#customer-select').value,customerName:operator(d),address:address(d)||d.inspectionPlace,inspectionDate:d.inspectionDate,state:d.state,payload:JSON.stringify(payload()),customer:{name:d.customerName,company:d.company,ico:d.ico,phone:d.phone,email:d.email,address:address(d)}};
+ pendingSnapshot=snapshot();saving=true;$('#save').disabled=true;$('#save-status').textContent='Ukladám…';parent.postMessage({type:'spp-save',report:r,saveCustomer:true,expectedUpdatedAt:currentVersion},location.origin);}
+function renderArchive(){const q=$('#archive-search').value,type=$('#archive-type').value;const typeOf=r=>{try{return JSON.parse(r.payload).testType||''}catch{return ''}};
+ const list=reports.filter(r=>(databaseFilter==='all'||r.state===databaseFilter)&&(!type||typeOf(r)===type)&&(!normal(q).trim()||normal([r.reportNo,r.customerName,r.address].join(' ')).includes(normal(q).trim())||matchesQuery(q,r.customerName||'',r.address||''))).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
+ $('#archive-filters').innerHTML=[['all','Všetky'],['draft','Rozpracované'],['ready','Na kontrolu'],['issued','Vydané']].map(([k,l])=>`<button class="btn ${databaseFilter===k?'secondary':'ghost'}" data-status="${k}" aria-pressed="${databaseFilter===k}">${l} <b>${k==='all'?reports.length:reports.filter(r=>r.state===k).length}</b></button>`).join('');
+ $('#archive-count').textContent=`Zobrazené ${list.length} z ${reports.length} protokolov`;
+ $('#archive-list').innerHTML=list.map(r=>`<article class="archive-row"><div><span class="badge ${esc(r.state)}">${r.state==='issued'?'Vydaný':r.state==='ready'?'Na kontrolu':'Rozpracovaný'}</span><h3>${esc(r.reportNo)} · ${esc(r.customerName||'Zákazník zatiaľ nevyplnený')}</h3><p>${esc((TYPES[typeOf(r)]||{}).label||'Skúška')} · ${esc(r.address||'—')} · ${fmt(r.inspectionDate)}</p></div><div class="toolbar"><button class="btn secondary" data-open="${esc(r.id)}">${r.state==='draft'?'Pokračovať':'Otvoriť'}</button><button class="btn ghost" data-repeat="${esc(r.id)}">Ďalšia skúška</button><button class="btn ghost" data-copy="${esc(r.id)}">Kópia</button><button class="btn ghost" data-delete="${esc(r.id)}">Odstrániť</button></div></article>`).join('')||`<div class="card muted">${reports.length?'Žiadny protokol nezodpovedá vyhľadávaniu.':'Zatiaľ tu nie sú protokoly. Tlačidlom Nová vytvoríte protokol skúšky.'}</div>`;}
+
+/* ---------- Podpisy ---------- */
+function initCanvas(canvas,key){const ctx=canvas.getContext('2d');function size(){const old=signatures[key];canvas.width=(canvas.clientWidth||300)*2;canvas.height=280;ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#111';if(old){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,canvas.width,canvas.height);img.src=old;}}size();let drawing=false;const point=e=>{const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]};canvas.addEventListener('pointerdown',e=>{drawing=true;ctx.beginPath();ctx.moveTo(...point(e));canvas.setPointerCapture?.(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drawing)return;ctx.lineTo(...point(e));ctx.stroke()});canvas.addEventListener('pointerup',()=>{drawing=false;signatures[key]=canvas.toDataURL('image/png');changed()});canvas._resize=size;}
+function restoreSigns(){for(const [id,key] of [['tech-sign','tech'],['customer-sign','customer']]){const c=$('#'+id);if(!c?.getContext)continue;c.getContext('2d').clearRect(0,0,c.width,c.height);if(signatures[key]){const img=new Image();img.onload=()=>c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.src=signatures[key];}}}
+
+/* ---------- Udalosti ---------- */
+function showTab(name){$$('.view').forEach(v=>v.classList.toggle('active',v.id===name));$$('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='preview'){renderPreview();$$('canvas.sig').forEach(c=>c._resize?.());}window.scrollTo?.(0,0);}
+hiddenStageFields();
+$('#test-type').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${esc(t.label)} – ${esc(t.norm)}</option>`).join('');
+$('#archive-type').innerHTML='<option value="">Všetky skúšky</option>'+Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${esc(t.label)}</option>`).join('');
+$$('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.tab!=='archive'&&!currentId)newReport();showTab(b.dataset.tab);});
+$('#new').onclick=()=>newReport();$('#duplicate').onclick=()=>{if(!currentId){alert('Najprv otvorte protokol.');return;}duplicate();};$('#save').onclick=save;$('#print').onclick=printReport;$('#preview-print').onclick=printReport;
+$('#reset-plan').onclick=()=>{applyPlan(true);refresh();changed();};
+$('#archive-search').oninput=renderArchive;$('#archive-type').onchange=renderArchive;
+$('#archive-filters').onclick=e=>{const b=e.target.closest('[data-status]');if(b){databaseFilter=b.dataset.status;renderArchive();}};
+$('#archive-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)loadReport(b.dataset.open);if(b.dataset.copy&&loadReport(b.dataset.copy))duplicate();if(b.dataset.repeat&&canReplace()){const r=reports.find(x=>x.id===b.dataset.repeat);if(r){let old={};try{old=JSON.parse(r.payload)}catch{}currentId='';newReport(old.testType||'water');fromReport(r);}}if(b.dataset.delete&&confirm('Odstrániť tento protokol?'))parent.postMessage({type:'spp-delete',id:b.dataset.delete},location.origin);};
+$('#customer-suggestions').onclick=$('#address-suggestions').onclick=e=>{const b=e.target.closest('[data-place]');if(b)choosePlace(suggestionRows[+b.dataset.place]);};
+$('[data-field="customerName"]').addEventListener('input',()=>contactSearch('customerName'));$('[data-field="street"]').addEventListener('input',()=>contactSearch('street'));
+$$('.clear-sign').forEach(b=>b.onclick=()=>{const key=b.dataset.target==='tech-sign'?'tech':'customer';signatures[key]='';const c=$('#'+b.dataset.target);c.getContext('2d').clearRect(0,0,c.width,c.height);changed();});
+initCanvas($('#tech-sign'),'tech');initCanvas($('#customer-sign'),'customer');
+$('#export-all').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,reports},null,1)],{type:'application/json'}));a.download='tlakove-skusky-zaloha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('#import-all').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(obj.version!==1||!Array.isArray(obj.reports))throw 0;parent.postMessage({type:'spp-import',reports:obj.reports},location.origin);}catch{alert('Neplatný export skúšok.');}};
+$('#stages').addEventListener('input',e=>{const k=e.target.dataset.stage;if(!k)return;$(`[data-field="${k}"]`).value=e.target.value;if(/Limit|Minutes/.test(k))$('[data-field="autoPlan"]').checked=false;const d=fields();const st=stageList(d);const s=st.find(x=>k.startsWith('st'+x.n));
+ const v=verdict(d);$('#verdict-view').value=v;if(d.autoConclusion){const c=autoConclusion(d);if(c)$('[data-field="conclusion"]').value=c;}renderChecks();
+ const hint=e.target.closest('fieldset')?.querySelector('.hint');if(hint&&s)hint.textContent=`${s.from?`Čas ${s.from}–${s.to} · `:''}Pokles: ${s.drop===null?'—':String(s.drop).replace('.',',')+' bar'} · ${s.ok===null?'zadaj tlaky':s.ok?'vyhovuje':'nevyhovuje'}`;changed();});
+document.addEventListener('input',e=>{const k=e.target.dataset?.field;if(!k)return;
+ if(k==='conclusion')$('[data-field="autoConclusion"]').checked=false;
+ if(k==='testPressure'){const d=fields();for(const n of [1,2,3]){if(!String(d[`st${n}Name`]||'').trim())continue;if(num(d[`st${n}Start`])===num(d[`st${n}End`])){$(`[data-field="st${n}Start"]`).value=d.testPressure;$(`[data-field="st${n}End"]`).value=d.testPressure;}}$('[data-field="autoPlan"]').checked=false;}
+ if(['testType','material','operatingPressure'].includes(k)){const d=fields();if(k==='testType'){const t=TYPES[d.testType];$('[data-field="medium"]').value=t.medium||'Voda';if(t.op)$('[data-field="operatingPressure"]').value=t.op;$('[data-field="autoPlan"]').checked=true;$('[data-field="autoConclusion"]').checked=true;}applyPlan();}
+ if(k!=='customerName'&&k!=='street')refresh();else renderChecks();changed();});
+document.addEventListener('change',e=>{if(e.target.matches?.('select[data-field]')&&e.target.dataset.field!=='testType'&&e.target.dataset.field!=='material')refresh();changed();});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data)return;
+ if(e.data.type==='spp-state'){customers=e.data.customers||[];reports=e.data.reports||[];settings=e.data.settings||{};if(!initialized){initialized=true;showTab('archive');}renderArchive();}
+ if(e.data.type==='spp-saved'){saving=false;$('#save').disabled=false;if(currentId===e.data.id){currentVersion=e.data.updatedAt;const unchanged=snapshot()===pendingSnapshot;if(unchanged){$('#customer-select').value=e.data.customerId||'';savedSnapshot=snapshot();setDirty(false);}$('#save-status').textContent=unchanged?'Uložené v databáze':'Uložené · ďalšie zmeny ešte neuložené';}renderArchive();}
+ if(e.data.type==='spp-deleted'&&currentId===e.data.id){currentId='';savedSnapshot='';setDirty(false);showTab('archive');}
+ if(e.data.type==='spp-error'){saving=false;$('#save').disabled=false;alert(e.data.message);$('#save-status').textContent='Nepodarilo sa uložiť – skúste znova';}
+});
+if(parent!==window)parent.postMessage({type:'spp-ready'},location.origin);
+window.__skusky={TYPES,plan,stageList,tankCalc,verdict,autoConclusion,newReport,fields,setFields,reportHtml,pdfName,missing};
+})();
+</script>
+</body></html>
