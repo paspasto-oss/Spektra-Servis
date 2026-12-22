@@ -303,6 +303,7 @@ async function act(action: string, el: HTMLElement): Promise<void> {
     if (row && confirm(row.archived ? 'Obnoviť záznam do aktívnej evidencie?' : 'Archivovať záznam? História aj súvisiace zákazky zostanú zachované.')) { row.archived = !row.archived; row.updatedAt = new Date().toISOString(); await commit(next, editor?.revision ?? data.revision); dirty = false; closeEditor(); message('Záznam bol aktualizovaný.'); }
   }
   if (action === 'select-day') { state.date = el.dataset.date || today(); render(); }
+  if (action === 'calendar-full') { const on = !document.documentElement.classList.contains('calendar-full'); document.documentElement.classList.toggle('calendar-full', on); try { localStorage.setItem('spektra-calendar-full', on ? '1' : '0'); } catch { /* storage may be unavailable */ } el.closest('details')?.removeAttribute('open'); return; }
   if (action === 'calendar-mode') { if (state.route === 'home') { state.route = 'calendar'; location.hash = 'calendar'; } state.calendarMode = ['day','week','month'].includes(el.dataset.mode||'') ? el.dataset.mode! : 'week'; state.month = state.date.slice(0, 7); render(); }
   if (action === 'calendar-today') { state.date = today(); state.month = today().slice(0, 7); render(); }
   if (action === 'calendar-prev' || action === 'calendar-next') {
