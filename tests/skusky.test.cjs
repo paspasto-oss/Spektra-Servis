@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync(__dirname+'/../public/skusky-app.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic=script.slice(script.indexOf('const num='),script.indexOf('/* ---------- Formulár'));
-const ctx={};vm.runInNewContext(logic+';this.api={TYPES,plan,stageList,tankCalc,verdict,autoConclusion,addMinutes};',ctx);
+const ctx={};vm.runInNewContext(logic+';this.api={TYPES,plan,stageList,tankCalc,sewerCalc,verdict,autoConclusion,addMinutes};',ctx);
 const {stageList,tankCalc,verdict,autoConclusion}=ctx.api,plan=d=>JSON.parse(JSON.stringify(ctx.api.plan(d)));
 const stages=(type,extra={})=>{const p=plan({testType:type,...extra}),d={testType:type,startTime:'08:00',leaks:'none',...extra};p.stages.forEach((s,i)=>{d[`st${i+1}Name`]=s[0];d[`st${i+1}Minutes`]=String(s[1]);d[`st${i+1}Limit`]=s[2]===null?'':String(s[2]);d[`st${i+1}Start`]=String(p.testPressure);d[`st${i+1}End`]=String(p.testPressure);});return {p,d};};
 
@@ -46,4 +46,16 @@ test('Pressure-test module speaks the shared protocol and saves into its own col
  assert.match(app,/tests-frame/);assert.match(app,/'testReports'/);
  assert.match(fs.readFileSync(__dirname+'/../src/modules/apps.ts','utf8'),/skusky-app\.html/);
  assert.match(fs.readFileSync(__dirname+'/../src/domain.ts','utf8'),/testReports/);
+});
+
+test('Sewer watertightness follows STN EN 1610 limits per wetted area',()=>{
+ const {sewerCalc}=ctx.api;
+ const d={testType:'sewerOut',sewerDn:'150',pipeLength:'20',sewerScope:'pipes',sewerAdded:'1.3',leaks:'none'};
+ const c=sewerCalc(d);assert.equal(c.area,9.42);assert.equal(c.limit,0.15);assert.equal(c.perM2,0.138);assert.equal(verdict(d),'Vyhovela');
+ d.sewerAdded='1.6';assert.equal(verdict(d),'Nevyhovela');
+ d.sewerScope='mixed';assert.equal(verdict(d),'Vyhovela','0.17 l/m² is within 0.20 l/m² with manholes');
+ assert.match(autoConclusion(d),/STN EN 1610 vyhovela/);
+ const inside={testType:'sewerIn',sewerDn:'110',pipeLength:'12',sewerAdded:'0',leaks:'none'};assert.equal(verdict(inside),'Vyhovela');
+ inside.sewerAdded='0.5';assert.equal(verdict(inside),'Nevyhovela','inside drainage must not lose water without a set limit');
+ assert.equal(verdict({...inside,sewerAdded:''}),'Neúplné meranie');
 });
