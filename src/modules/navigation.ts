@@ -1,8 +1,8 @@
 import {button,e,icon} from '../ui.js';
 import {themeChoice,THEME_LABELS,type ThemeChoice} from '../lib/theme.js';
-export const MAIN_AGENDAS=[['jobs','Zákazky','Priebeh práce a dokumenty','jobs'],['calendar','Kalendár','Termíny a výjazdy','calendar'],['quotes','Cenové ponuky','Ponuky a kalkulácie','euro'],['revisions','Revízie','RS2 a SPP správy','shield'],['customers','Adresár','Zákazníci a zariadenia','customers']] as const;
+export const MAIN_AGENDAS=[['jobs','Zákazky','Priebeh práce a dokumenty','jobs'],['calendar','Kalendár','Termíny a výjazdy','calendar'],['quotes','Cenové ponuky','Ponuky a kalkulácie','euro'],['revisions','Revízie','RS2, SPP a tlakové skúšky','shield'],['customers','Adresár','Zákazníci a zariadenia','customers']] as const;
 /** Routes that belong to a main agenda, so the agenda stays highlighted inside its sub-pages. */
-const AGENDA_OF:Record<string,string>={home:'calendar',rs2:'revisions',spp:'revisions'};
+const AGENDA_OF:Record<string,string>={home:'calendar',rs2:'revisions',spp:'revisions',tests:'revisions'};
 /** Short labels for the mobile bottom tab bar, where five full names do not fit. */
 const SHORT_LABELS:Record<string,string>={jobs:'Zákazky',calendar:'Kalendár',quotes:'Ponuky',revisions:'Revízie',customers:'Adresár'};
 export function mainNavigation(route:string):string {
@@ -17,11 +17,11 @@ export function themeSwitch(current:ThemeChoice=themeChoice()):string {
 }
 export function revisionPage():string {
  const choice=(route:string,symbol:string,title:string,text:string)=>`<button type="button" class="agenda-choice" data-action="route-${route}"><span class="choice-icon">${icon(symbol)}</span><span><strong>${title}</strong><small>${text}</small></span>${icon('right','choice-arrow')}</button>`;
- return `<div class="page-heading"><div><div class="eyebrow">REVÍZIE</div><h1>Revízie</h1><p>Vyberte druh správy. Údaje zákazníka sa preberajú z adresára.</p></div></div><div class="agenda-choices">${choice('rs2','shield','RS2 – revízne správy','Kotly, komíny a vyhradené technické zariadenia')}${choice('spp','file','SPP – plyn a tlakové skúšky','Plynové zariadenia, meranie a tlakové skúšky')}</div>`;
+ return `<div class="page-heading"><div><div class="eyebrow">REVÍZIE</div><h1>Revízie</h1><p>Vyberte druh správy. Údaje zákazníka sa preberajú z adresára.</p></div></div><div class="agenda-choices">${choice('rs2','shield','RS2 – revízne správy','Kotly, komíny a vyhradené technické zariadenia')}${choice('spp','file','SPP – plyn a tlakové skúšky','Plynové zariadenia, meranie a tlakové skúšky')}${choice('tests','file','Tlakové skúšky','Vodovod, kúrenie, podlahovka, preplach, vodotesnosť žumpy')}</div>`;
 }
 export function agendaOptions(route:string,filter:string):string {
  if(route==='jobs')return jobFilterChips(filter);
- if(['revisions','rs2','spp'].includes(route))return `<nav class="agenda-options" aria-label="Revízne agendy">${([['revisions','Revízie','shield'],['rs2','RS2',''],['spp','SPP','']] as const).map(([id,label,symbol])=>button(label,'route-'+id,symbol,'btn '+(route===id?'primary':'secondary'),route===id?'aria-current="page"':'')).join('')}</nav>`;
+ if(['revisions','rs2','spp','tests'].includes(route))return `<nav class="agenda-options" aria-label="Revízne agendy">${([['revisions','Revízie','shield'],['rs2','RS2',''],['spp','SPP',''],['tests','Skúšky','']] as const).map(([id,label,symbol])=>button(label,'route-'+id,symbol,'btn '+(route===id?'primary':'secondary'),route===id?'aria-current="page"':'')).join('')}</nav>`;
  return '';
 }
 

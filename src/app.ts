@@ -23,13 +23,13 @@ import { customersPage } from './modules/customers.js';
 import { calendarPage } from './modules/calendar-view.js';
 import { knowledgePage } from './modules/knowledge.js';
 import { settingsPage } from './modules/settings.js';
-import { embeddedApp, sppRevisionPage } from './modules/apps.js';
+import { embeddedApp, sppRevisionPage, testsPage } from './modules/apps.js';
 import { companyByIco } from './lib/company-register.js';
 import { editorContent, deviceOptions, whenLabel, type Editor, type EditorType } from './modules/editors.js';
 import { demoData } from './demo.js';
 import { applyTheme, setThemeChoice, watchSystemTheme, type ThemeChoice } from './lib/theme.js';
 
-const routes: [string, string, string][] = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes','Cenové ponuky','euro'], ['revisions','Revízie','shield'], ['rs2','RS2 revízie','shield'], ['spp','SPP revízie','file'], ['doklad','Príjmový doklad','file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce','Zásoby','archive'],['files','Súbory / OneDrive','upload']];
+const routes: [string, string, string][] = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes','Cenové ponuky','euro'], ['revisions','Revízie','shield'], ['rs2','RS2 revízie','shield'], ['spp','SPP revízie','file'], ['tests','Tlakové skúšky','file'], ['doklad','Príjmový doklad','file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce','Zásoby','archive'],['files','Súbory / OneDrive','upload']];
 let data: Data = emptyData(), ready = false, busy = false, editor: Editor | null = null, dirty = false;
 let state: ViewState = { route: 'home', query: '', filter: '', customerTab: 'customers', selectedCustomer: '', date: today(), month: today().slice(0, 7), calendarMode: 'week', knowledgeTab: 'all', workspace: 'real' };
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -59,16 +59,17 @@ function render(): void {
   // editor: cross-origin focus cannot be inspected and its draft lives there.
   const embedded=document.querySelector<HTMLIFrameElement>('.module-frame[data-agenda]');
   if(embedded?.dataset.agenda===state.route){showSyncStatus();return;}
-  const sppFrame=document.querySelector<HTMLIFrameElement>('.spp-frame');
-  if(state.route==='spp'&&sppFrame){
-    sppFrame.contentWindow?.postMessage({type:'spp-state',customers:data.customers.filter(c=>!c.archived),reports:data.sppReports||[],settings:data.settings},location.origin);
+  const sppFrame=document.querySelector<HTMLIFrameElement>('.spp-frame,.tests-frame');
+  if((state.route==='spp'||state.route==='tests')&&sppFrame){
+    const tests=sppFrame.classList.contains('tests-frame');
+    sppFrame.contentWindow?.postMessage({type:'spp-state',customers:data.customers.filter(c=>!c.archived),reports:(tests?data.testReports:data.sppReports)||[],settings:data.settings},location.origin);
     showSyncStatus();return;
   }
   sppDirty=false;
   const previousCalendar=document.querySelector<HTMLElement>('.time-calendar');
   const calendarPosition=previousCalendar?{top:previousCalendar.scrollTop,left:previousCalendar.scrollLeft,mode:previousCalendar.dataset.mode}:null;
-  const pages: Record<string, () => string> = { revisions:()=>revisionPage(), home: () => dashboard(data, state), jobs: () => jobsPage(data, state), customers: () => customersPage(data, state), calendar: () => calendarPage(data, state), quotes:()=>embeddedApp('quotes'), rs2:()=>embeddedApp('rs2'), doklad:()=>embeddedApp('doklad'), spp:()=>sppRevisionPage(), knowledge: () => knowledgePage(data, state), commerce: () => stocksPage(stockView,state.query,!!cloudUser(),state.workspace==='demo'), files:()=>state.workspace==='demo'?'<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>':filesPage(data,fileQueue.filter(f=>f.owner===cloudUser()),fileStatus), settings: () => settingsPage(data, state.workspace === 'demo') };
-  root.innerHTML = `<div class="main-shell streamlined-shell ${['quotes','rs2','doklad'].includes(state.route) ? 'spp-shell app-shell' : state.route === 'spp' ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">${SI_MARK}</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${mainNavigation(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${e(cloudState.enabled?cloudState.status:(navigator.onLine?'Uložené v zariadení':'Offline · miestne dáta'))}</span>${moreNavigation()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${button('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${icon('lock')}<span>${e(cloudState.enabled?cloudState.status:"Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${state.route==='jobs'?'':agendaOptions(state.route,state.filter)}${(pages[state.route] || pages.home)!()}</main><footer class="app-footer"><span>Spektra Servis <b>v${APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${e(routes.find(r=>r[0]===state.route)?.[1]||'Nastavenia')}</span></footer></div>`;
+  const pages: Record<string, () => string> = { revisions:()=>revisionPage(), home: () => dashboard(data, state), jobs: () => jobsPage(data, state), customers: () => customersPage(data, state), calendar: () => calendarPage(data, state), quotes:()=>embeddedApp('quotes'), rs2:()=>embeddedApp('rs2'), doklad:()=>embeddedApp('doklad'), spp:()=>sppRevisionPage(), tests:()=>testsPage(), knowledge: () => knowledgePage(data, state), commerce: () => stocksPage(stockView,state.query,!!cloudUser(),state.workspace==='demo'), files:()=>state.workspace==='demo'?'<p>Prílohy sú dostupné vo vlastnom pracovnom priestore.</p>':filesPage(data,fileQueue.filter(f=>f.owner===cloudUser()),fileStatus), settings: () => settingsPage(data, state.workspace === 'demo') };
+  root.innerHTML = `<div class="main-shell streamlined-shell ${['quotes','rs2','doklad'].includes(state.route) ? 'spp-shell app-shell' : (state.route === 'spp' || state.route === 'tests') ? 'spp-shell' : state.route === 'home' ? 'calendar-shell home-shell' : state.route === 'calendar' ? 'calendar-shell' : ''}"><header class="topbar"><a class="brand" href="#home" aria-label="Spektra Servis — úvod"><span class="brand-mark">${SI_MARK}</span><span>SPEKTRA<small>SERVIS</small></span></a><div class="agenda-shell">${mainNavigation(state.route)}</div><div class="top-actions"><span class="save-state"><i></i>${e(cloudState.enabled?cloudState.status:(navigator.onLine?'Uložené v zariadení':'Offline · miestne dáta'))}</span>${moreNavigation()}</div></header>${state.workspace === 'demo' ? `<div class="demo-banner"><strong>UKÁŽKOVÉ ÚDAJE</strong><span>Toto nie sú skutoční zákazníci ani termíny.</span>${button('Späť k mojim dátam', 'exit-demo', '', 'btn ghost')}</div>` : `<div class="storage-banner">${icon('lock')}<span>${e(cloudState.enabled?cloudState.status:"Synchronizácia nie je zapnutá. Údaje sú uložené v tomto zariadení.")}</span><button class="text-link" data-action="route-settings">Nastavenia</button></div>`}<main id="main-content">${state.route==='jobs'?'':agendaOptions(state.route,state.filter)}${(pages[state.route] || pages.home)!()}</main><footer class="app-footer"><span>Spektra Servis <b>v${APP_VERSION}</b></span><span>${state.workspace === 'demo' ? 'Oddelená ukážka' : 'Pracovný priestor'} · ${e(routes.find(r=>r[0]===state.route)?.[1]||'Nastavenia')}</span></footer></div>`;
   if((state.route==='calendar'||state.route==='home')&&calendarPosition){const grid=document.querySelector<HTMLElement>('.time-calendar');if(grid){grid.scrollTop=calendarPosition.top;grid.scrollLeft=grid.dataset.mode===calendarPosition.mode?calendarPosition.left:0;}}
   else if(state.route==='calendar'||state.route==='home')revealSelectedDay();
 }
@@ -407,13 +408,15 @@ window.addEventListener('hashchange', () => { const route = location.hash.slice(
 window.addEventListener('beforeunload', event => { if (dirty || sppDirty || busy || oneDriveBusy || fileBusy || syncBusy) { event.preventDefault(); event.returnValue = ''; } });
 window.addEventListener('online', render); window.addEventListener('offline', render);
 window.addEventListener('message',event=>{
- const frame=document.querySelector<HTMLIFrameElement>('.spp-frame');
- if(event.origin!==location.origin||event.source!==frame?.contentWindow||!event.data||typeof event.data!=='object')return;
+ const frame=document.querySelector<HTMLIFrameElement>('.spp-frame,.tests-frame');
+ if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow||!event.data||typeof event.data!=='object')return;
+ // The SPP and the pressure-test module speak the same protocol; only the collection differs.
+ const tests=frame.classList.contains('tests-frame'),key:'sppReports'|'testReports'=tests?'testReports':'sppReports',label=tests?'Protokol skúšky':'SPP revízna správa';
  const reply=(payload:unknown)=>frame.contentWindow?.postMessage(payload,location.origin);
  const sppFail=(error:unknown)=>{reply({type:'spp-error',message:error instanceof Error?error.message:'Operácia SPP sa nepodarila.'});fail(error);};
  if(event.data.type==='spp-dirty'){sppDirty=!!event.data.dirty;return;}
- if(event.data.type==='spp-ready'){reply({type:'spp-state',customers:data.customers.filter(c=>!c.archived),reports:data.sppReports||[],settings:data.settings});return;}
- if(event.data.type==='spp-save-profile'){
+ if(event.data.type==='spp-ready'){reply({type:'spp-state',customers:data.customers.filter(c=>!c.archived),reports:data[key]||[],settings:data.settings});return;}
+ if(event.data.type==='spp-save-profile'&&!tests){
   void (async()=>{
    if(state.workspace!=='real')throw Error('Profil ukladajte vo vlastnom pracovnom priestore.');
    if(event.data.expectedProfile!==JSON.stringify(data.settings.sppProfile||null))throw Error('Profil bol medzitým zmenený. Skontrolujte aktuálne nastavenia a uložte ho znova.');
@@ -425,28 +428,28 @@ window.addEventListener('message',event=>{
  if(event.data.type==='spp-lookup-company'){void companyByIco(String(event.data.ico||'')).then(company=>reply({type:'spp-company',company})).catch(error=>reply({type:'spp-error',message:error instanceof Error?error.message:'Firma sa nenašla.'}));return;}
  if(event.data.type==='spp-delete'){
   const id=String(event.data.id||'');if(!/^[a-zA-Z0-9_-]+$/.test(id))return;
-  void (async()=>{const next=structuredClone(data);next.sppReports=(next.sppReports||[]).filter(r=>r.id!==id);await commit(next);reply({type:'spp-deleted',id});message('SPP revízna správa bola odstránená.');})().catch(sppFail);return;
+  void (async()=>{const next=structuredClone(data);next[key]=(next[key]||[]).filter(r=>r.id!==id);await commit(next);reply({type:'spp-deleted',id});message(label+' bol(a) odstránená.'.replace('bol(a)',tests?'bol':'bola'));})().catch(sppFail);return;
  }
  if(event.data.type==='spp-import'){
-  void (async()=>{if(!Array.isArray(event.data.reports)||event.data.reports.length>500)throw Error('Neplatný alebo príliš veľký import SPP.');const next=structuredClone(data),map=new Map((next.sppReports||[]).map(r=>[r.id,r]));for(const input of event.data.reports){if(!input||typeof input!=='object')throw Error('Import SPP obsahuje neplatný záznam.');const id=String(input.id||crypto.randomUUID());map.set(id,{...input,id,customerId:next.customers.some(c=>c.id===input.customerId)?String(input.customerId):''});}next.sppReports=[...map.values()];await commit(validateData(next));message('Import SPP bol uložený.');})().catch(sppFail);return;
+  void (async()=>{if(!Array.isArray(event.data.reports)||event.data.reports.length>500)throw Error('Neplatný alebo príliš veľký import SPP.');const next=structuredClone(data),map=new Map((next[key]||[]).map(r=>[r.id,r]));for(const input of event.data.reports){if(!input||typeof input!=='object')throw Error('Import SPP obsahuje neplatný záznam.');const id=String(input.id||crypto.randomUUID());map.set(id,{...input,id,customerId:next.customers.some(c=>c.id===input.customerId)?String(input.customerId):''});}next[key]=[...map.values()] as SppReport[];await commit(validateData(next));message(tests?'Import skúšok bol uložený.':'Import SPP bol uložený.');})().catch(sppFail);return;
  }
  if(event.data.type!=='spp-save')return;
  void (async()=>{
-  if(state.workspace!=='real')throw Error('SPP správy ukladajte vo vlastnom pracovnom priestore.');
+  if(state.workspace!=='real')throw Error((tests?'Protokoly skúšok':'SPP správy')+' ukladajte vo vlastnom pracovnom priestore.');
   const raw=event.data.report as Partial<SppReport>&{customer?:Partial<Customer>},now=new Date().toISOString();
-  if(typeof raw.payload!=='string'||raw.payload.length>120000)throw Error('SPP správa je príliš veľká alebo neplatná.');
+  if(typeof raw.payload!=='string'||raw.payload.length>(tests?200000:120000))throw Error(label+' je príliš veľký alebo neplatný.');
   const next=structuredClone(data),customerInput=raw.customer||{};let customerId=String(raw.customerId||'');
   let customer=next.customers.find(c=>c.id===customerId);
   const customerName=String(raw.customerName||customerInput.name||customerInput.company||'').trim();
   if(event.data.saveCustomer&&customerName){
-   if(!customer){const candidate:Customer={...stamp(),name:String(customerInput.name||customerName),company:String(customerInput.company||''),ico:String(customerInput.ico||''),dic:String(customerInput.dic||''),icDph:String(customerInput.icDph||''),phone:String(customerInput.phone||''),email:String(customerInput.email||''),address:String(customerInput.address||raw.address||''),notes:'Vytvorené z revíznej správy SPP',archived:false};customer=next.customers.find(c=>sameCustomer(c,candidate));if(!customer){customer=candidate;next.customers.push(customer);}customerId=customer.id;}
+   if(!customer){const candidate:Customer={...stamp(),name:String(customerInput.name||customerName),company:String(customerInput.company||''),ico:String(customerInput.ico||''),dic:String(customerInput.dic||''),icDph:String(customerInput.icDph||''),phone:String(customerInput.phone||''),email:String(customerInput.email||''),address:String(customerInput.address||raw.address||''),notes:tests?'Vytvorené z protokolu tlakovej skúšky':'Vytvorené z revíznej správy SPP',archived:false};customer=next.customers.find(c=>sameCustomer(c,candidate));if(!customer){customer=candidate;next.customers.push(customer);}customerId=customer.id;}
    if(customer){for(const key of ['name','company','ico','dic','icDph','phone','email','address'] as const){const value=String(customerInput[key]||'').trim();if(value)customer[key]=value;}customer.updatedAt=now;}
   }
-  const old=(next.sppReports||[]).find(r=>r.id===raw.id),base=old||stamp();
+  const old=(next[key]||[]).find(r=>r.id===raw.id),base=old||stamp();
   if(old&&event.data.expectedUpdatedAt!==old.updatedAt)throw Error('Správa bola medzitým zmenená. Otvorte ju znova z databázy pred uložením.');
   const report:SppReport={...base,id:String(raw.id||base.id),createdAt:old?.createdAt||base.createdAt,updatedAt:now,reportNo:String(raw.reportNo||'').trim(),customerId,customerName,address:String(raw.address||customer?.address||''),inspectionDate:String(raw.inspectionDate||''),state:['draft','ready','issued'].includes(String(raw.state))?raw.state as SppReport['state']:'draft',payload:raw.payload};
-  next.sppReports=old?(next.sppReports||[]).map(r=>r.id===old.id?report:r):[...(next.sppReports||[]),report];
-  await commit(validateData(next));reply({type:'spp-saved',id:report.id,customerId:report.customerId,reportNo:report.reportNo,updatedAt:report.updatedAt});message('SPP revízna správa bola uložená do databázy a zaradená do synchronizácie.');
+  next[key]=old?(next[key]||[]).map(r=>r.id===old.id?report:r):[...(next[key]||[]),report];
+  await commit(validateData(next));reply({type:'spp-saved',id:report.id,customerId:report.customerId,reportNo:report.reportNo,updatedAt:report.updatedAt});message(tests?'Protokol skúšky bol uložený do databázy a zaradený do synchronizácie.':'SPP revízna správa bola uložená do databázy a zaradená do synchronizácie.');
  })().catch(sppFail);
 });
 interface InstallEvent extends Event { prompt(): Promise<void> }

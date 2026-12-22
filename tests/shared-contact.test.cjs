@@ -39,9 +39,9 @@ test('nonempty newer details win and equal timestamps still fill missing phone',
 
 test('SPP enriches a matched existing contact without making a duplicate',()=>{
  const html=fs.readFileSync(require.resolve('../Spektra-Servis.html'),'utf8');
- const body=html.slice(html.indexOf('const raw = event.data.report'),html.indexOf('const old = (next.sppReports'));
+ const body=html.slice(html.indexOf('const raw = event.data.report'),html.indexOf('const old = (next[key]'));
  a.ok(body.length>0);
- const run=new Function('event','data','domain_js_1',body+'return next.customers;');
+ const run=new Function('event','data','domain_js_1',"const tests=false,label='SPP revízna správa';"+body+'return next.customers;');
  const existing={id:'shared-id',name:'Ján Test',phone:'0900123456',email:'',address:'Rajec 12',updatedAt:first};
  const contacts=run({data:{saveCustomer:true,report:{payload:'{}',customerName:'Ján Test',customer:{name:'Ján Test',phone:'0900123456',email:'jan@example.test'}}}},{customers:[existing]},{
  stamp:()=>({id:'new-id',createdAt:first,updatedAt:first}),

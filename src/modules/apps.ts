@@ -13,3 +13,7 @@ export function embeddedApp(kind:EmbeddedKind):string{
 export function sppRevisionPage():string{
  return `<section class="panel app-module"><iframe class="module-frame spp-frame" src="./spp-app.html" title="SPP – revízne správy" loading="eager" referrerpolicy="same-origin"></iframe></section>`;
 }
+
+export function testsPage():string{
+ return `<section class="panel app-module"><iframe class="module-frame spp-frame tests-frame" src="./skusky-app.html" title="Tlakové skúšky – protokoly" loading="eager" referrerpolicy="same-origin"></iframe></section>`;
+}

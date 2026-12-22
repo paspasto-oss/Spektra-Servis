@@ -12,8 +12,8 @@ tsc(['-p','tsconfig.json']);
 // Tmavý režim sa odvodzuje zo styles.css, aby sa pri zmene vzhľadu nerozišiel.
 fs.writeFileSync('public/styles-dark.css', require('./dark-theme.cjs').generate(fs.readFileSync('public/styles.css','utf8')));
 // SPP: tmavý režim formulára; správa (.report/.page) ostáva svetlá ako dokument.
-{const spp=fs.readFileSync('public/spp-app.html','utf8'),dark=require('./dark-theme.cjs').generate(spp.split('/*spektra-dark-start*/')[0].replace(/^[\s\S]*?<style>/,''),{exclude:'report|\\.page|preview|\\.kv|\\.rsec|\\.doc-|\\.rbox|\\.rtable|\\.signs|\\.sign-line|\\.legal-note|\\.meta|\\.example-'});
- fs.writeFileSync('public/spp-app.html',spp.replace(/\/\*spektra-dark-start\*\/[\s\S]*?\/\*spektra-dark-end\*\//,()=>'/*spektra-dark-start*/\n'+dark+'/*spektra-dark-end*/'));}
+for(const file of ['public/spp-app.html','public/skusky-app.html']){const spp=fs.readFileSync(file,'utf8'),dark=require('./dark-theme.cjs').generate(spp.split('/*spektra-dark-start*/')[0].replace(/^[\s\S]*?<style>/,''),{exclude:'report|\\.page|preview|\\.kv|\\.rsec|\\.doc-|\\.rbox|\\.rtable|\\.signs|\\.sign-line|\\.legal-note|\\.meta|\\.example-'});
+ fs.writeFileSync(file,spp.replace(/\/\*spektra-dark-start\*\/[\s\S]*?\/\*spektra-dark-end\*\//,()=>'/*spektra-dark-start*/\n'+dark+'/*spektra-dark-end*/'));}
 fs.cpSync('public', 'dist', {recursive:true});
 function walk(dir) { return fs.readdirSync(dir, {withFileTypes:true}).flatMap(x => x.isDirectory() ? walk(path.join(dir,x.name)) : [path.join(dir,x.name)]); }
 fs.mkdirSync('dist/vendor', {recursive:true});

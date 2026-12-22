@@ -15,7 +15,7 @@ export interface Attachment extends Base { name:string; mime:string; bytes:numbe
 export interface SppReport extends Base { reportNo:string; customerId:string; customerName:string; address:string; inspectionDate:string; state:'draft'|'ready'|'issued'; payload:string }
 export const SPP_PROFILE_FIELDS = ['technician','certificate','employerName','employerAuthorization','group','gas','operatingPressure','mop','dimensions','pressureTestType','medium','pressureMode','pressurePreset','strengthPressure','strengthMinutes','tightPressure','tightMinutes','settlingMinutes','procedure','procedureArticle','instruments','strengthGauge','strengthGaugeMax','strengthGaugeResolution','strengthCalibration','tightGauge','tightGaugeMax','tightGaugeResolution','tightCalibration','signatureMode'] as const;
 export interface Settings { technician: string; company: string; baseAddress: string; sppProfile?: { version:1; values:Record<string,string> } }
-export interface Data { schemaVersion: 1; revision: number; customers: Customer[]; devices: Device[]; jobs: Job[]; tips: Tip[]; settings: Settings; lastBackup: string; stocks?: Stock[]; catalogImportedAt?: string; attachments?: Attachment[]; sppReports?:SppReport[] }
+export interface Data { schemaVersion: 1; revision: number; customers: Customer[]; devices: Device[]; jobs: Job[]; tips: Tip[]; settings: Settings; lastBackup: string; stocks?: Stock[]; catalogImportedAt?: string; attachments?: Attachment[]; sppReports?:SppReport[]; testReports?:SppReport[] }
 export const stamp = (): Base => { const now = new Date().toISOString(); return { id: crypto.randomUUID(), createdAt: now, updatedAt: now }; };
 export function emptyData(): Data { return { schemaVersion: 1, revision: 0, customers: [], devices: [], jobs: [], tips: [], settings: { technician: 'Pavol Pastorek', company: 'Spektra Install s.r.o.', baseAddress: 'Hollého 210, Rajec' }, lastBackup: '' }; }
 export const customerPhoneKey=(value:string):string=>{const digits=value.replace(/\D/g,'');return digits.length>=9?digits.slice(-9):digits;};
@@ -64,8 +64,9 @@ export function validateData(input: unknown): Data {
   if (!Number.isInteger(data.revision)) return fail('verzia dát');
   if(root.attachments!==undefined) data.attachments=arr(root.attachments,'prílohy',o=>({...base(o), name:str(o.name,'názov súboru',240),mime:choice(o.mime,['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif'],'typ súboru'),bytes:num(o.bytes,'veľkosť súboru',1,100*1024*1024),jobId:str(o.jobId,'zákazka',80),itemId:str(o.itemId,'OneDrive súbor',200),driveAccount:str(o.driveAccount,'OneDrive účet',200),manualId:str(o.manualId,'návod',80)}));
   if(root.sppReports!==undefined) data.sppReports=arr(root.sppReports,'revízne správy SPP',o=>({...base(o),reportNo:str(o.reportNo,'číslo správy SPP',60),customerId:str(o.customerId,'zákazník SPP',80),customerName:str(o.customerName,'meno zákazníka SPP',200),address:str(o.address,'adresa SPP',500),inspectionDate:date(o.inspectionDate,'dátum revízie SPP'),state:choice(o.state,['draft','ready','issued'],'stav správy SPP'),payload:str(o.payload,'obsah správy SPP',120000)}));
+  if(root.testReports!==undefined) data.testReports=arr(root.testReports,'protokoly skúšok',o=>({...base(o),reportNo:str(o.reportNo,'číslo protokolu skúšok',60),customerId:str(o.customerId,'zákazník skúšky',80),customerName:str(o.customerName,'meno zákazníka skúšky',200),address:str(o.address,'adresa skúšky',500),inspectionDate:date(o.inspectionDate,'dátum skúšky'),state:choice(o.state,['draft','ready','issued'],'stav protokolu skúšok'),payload:str(o.payload,'obsah protokolu skúšok',200000)}));
   for(const a of data.attachments||[]) if(a.jobId&&!data.jobs.some(j=>j.id===a.jobId))return fail('príloha bez zákazky');
-  const all = [...(data.attachments||[]), ...(data.sppReports||[]), ...data.customers, ...data.devices, ...data.jobs, ...data.tips];
+  const all = [...(data.attachments||[]), ...(data.sppReports||[]), ...(data.testReports||[]), ...data.customers, ...data.devices, ...data.jobs, ...data.tips];
   if (new Set(all.map(x => x.id)).size !== all.length) return fail('opakované identifikátory');
   const customers = new Set(data.customers.map(x => x.id));
   const devices = new Map(data.devices.map(x => [x.id, x]));
@@ -86,6 +87,7 @@ export function validateData(input: unknown): Data {
     if (tip.verification === 'manufacturer' && !tip.source) return fail('podklad výrobcu vyžaduje odkaz na zdroj');
   }
   for(const report of data.sppReports||[]){if((report.state!=='draft'&&!report.customerName.trim())||!report.reportNo.trim())return fail('SPP správa bez zákazníka alebo čísla');if(report.customerId&&!customers.has(report.customerId))return fail('SPP správa bez zákazníka');try{const parsed=JSON.parse(report.payload);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail('obsah správy SPP');}catch{return fail('obsah správy SPP');}}
+  for(const report of data.testReports||[]){if((report.state!=='draft'&&!report.customerName.trim())||!report.reportNo.trim())return fail('protokol skúšok bez zákazníka alebo čísla');if(report.customerId&&!customers.has(report.customerId))return fail('protokol skúšok bez zákazníka');try{const parsed=JSON.parse(report.payload);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail('obsah protokolu skúšok');}catch{return fail('obsah protokolu skúšok');}}
   return data;
 }
 
