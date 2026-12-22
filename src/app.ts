@@ -43,7 +43,13 @@ let integrationBusy=false, costJobId='', costRevision=0, costLines:CostLine[]=[]
 let pendingEditor: { type: EditorType; extra: Partial<Editor> } | null = null;
 let toastTimer: ReturnType<typeof setTimeout>;
 function message(text: string, error = false): void { toastElement.textContent = text; toastElement.className = 'toast visible' + (error ? ' error' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastElement.className = 'toast', error ? 8000 : 4500); }
-function fail(err: unknown): void { const text = err instanceof Error ? err.message : 'Operácia sa nepodarila.'; if (dialog.open) { const el = dialog.querySelector<HTMLElement>('#form-error'); if (el) { el.textContent = text; el.hidden = false; el.scrollIntoView({ block: 'nearest' }); } } message(text, true); }
+function errorText(err: unknown): string {
+  if (!(err instanceof Error)) return 'Operácia sa nepodarila.';
+  if (err.name === 'TimeoutError' || err.name === 'AbortError') return 'Server neodpovedal včas. Skúste to znova o chvíľu; miestne údaje zostali uložené v telefóne.';
+  if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(err.message)) return navigator.onLine ? 'Nepodarilo sa spojiť so serverom (cloud / Google kalendár). Miestne údaje zostali uložené v telefóne; skúste to znova o chvíľu.' : 'Telefón je offline. Údaje sa uložili v telefóne a zosynchronizujú sa po pripojení.';
+  return err.message;
+}
+function fail(err: unknown): void { const text = errorText(err); if (dialog.open) { const el = dialog.querySelector<HTMLElement>('#form-error'); if (el) { el.textContent = text; el.hidden = false; el.scrollIntoView({ block: 'nearest' }); } } message(text, true); }
 function nav(route: string): void { if(sppDirty&&route!==state.route&&!confirm('SPP správa obsahuje neuložené zmeny. Opustiť ju bez uloženia?'))return; sppDirty=false; state.route = route; state.query = ''; state.filter = ''; if (route !== 'jobs') state.selectedCustomer = ''; location.hash = route; render(); window.scrollTo({ top: 0 }); }
 function render(): void {
   if (!ready) return;
@@ -483,7 +489,7 @@ function showSyncStatus():void{document.querySelectorAll('#sync-status,.save-sta
 async function syncTick(choice?:'local'|'remote'):Promise<void>{
  if(!ready||state.workspace!=='real'||busy||syncBusy||googleBusy||oneDriveBusy||fileBusy||dialog.open||dirty||!cloudState.enabled)return;
  // Avoid replacing partially entered settings / upload fields during polling.
- const run=async()=>{syncBusy=true;try{const result=await synchronize(choice);if(result){data=result;if(!document.querySelector('input:focus,select:focus,textarea:focus'))render();}showSyncStatus();if(cloudState.conflicts.length&&state.route==='settings'&&!document.querySelector('input:focus'))render();}catch(err){cloudState.status=err instanceof Error?err.message:'Synchronizácia sa zopakuje';showSyncStatus();}finally{syncBusy=false;}};
+ const run=async()=>{syncBusy=true;try{const result=await synchronize(choice);if(result){data=result;if(!document.querySelector('input:focus,select:focus,textarea:focus'))render();}showSyncStatus();if(cloudState.conflicts.length&&state.route==='settings'&&!document.querySelector('input:focus'))render();}catch(err){cloudState.status=err instanceof Error?errorText(err):'Synchronizácia sa zopakuje';showSyncStatus();}finally{syncBusy=false;}};
  if(navigator.locks)await navigator.locks.request('spektra-sync',{ifAvailable:true},async lock=>{if(lock)await run();});else await run();
  void fileTick();
  if(googlePending&&!cloudState.conflicts.length){googlePending=false;void googleTick(true,true);}
@@ -536,7 +542,7 @@ async function fileTick():Promise<void>{
   const current=await load('real');if(f.jobId&&!current.jobs.some(j=>j.id===f.jobId))throw Error('Zákazka prílohy chýba. Prenos zostal v zozname.');
   if(!current.attachments?.some(a=>a.id===f.id)){current.attachments=[...(current.attachments||[]),{id:f.id,name:f.name,mime:f.mime,bytes:f.file.size,jobId:f.jobId,manualId:f.manualId,itemId,driveAccount:f.driveAccount,createdAt:f.createdAt,updatedAt:new Date().toISOString()}];data=await save('real',current,current.revision);}
   await queueFile(f.id);fileQueue=await queuedFiles();fileStatus='Uložené v OneDrive: '+f.name;
- }catch(err){fileStatus=err instanceof Error?err.message:'Prenos sa zopakuje';}finally{fileBusy=false;if(state.route==='files'&&!document.querySelector('input:focus,select:focus'))render();}};
+ }catch(err){fileStatus=err instanceof Error?errorText(err):'Prenos sa zopakuje';}finally{fileBusy=false;if(state.route==='files'&&!document.querySelector('input:focus,select:focus'))render();}};
  if(navigator.locks)await navigator.locks.request('spektra-file-uploads',{ifAvailable:true},async lock=>{if(lock)await run();});else await run();
 }
 document.addEventListener('submit',event=>{
@@ -594,7 +600,7 @@ async function googleTick(force=false,push=false):Promise<void>{
   const from=addDays(date,-8)+'T00:00:00Z',to=addDays(date,45)+'T00:00:00Z';
   const old=JSON.stringify(g);await loadGoogleEvents(from,to,force);
   if(old!==JSON.stringify(googleSyncState())&&!document.querySelector('input:focus,select:focus,textarea:focus'))render();
- }catch(error){googleSyncState().error=error instanceof Error?error.message:'Google synchronizácia sa zopakuje.';if(!document.querySelector('input:focus,select:focus,textarea:focus'))render();}finally{googleBusy=false;}
+ }catch(error){googleSyncState().error=error instanceof Error?errorText(error):'Google synchronizácia sa zopakuje.';if(!document.querySelector('input:focus,select:focus,textarea:focus'))render();}finally{googleBusy=false;}
 }
 async function googleServerAction(action:string,id:string):Promise<void>{
  if(state.workspace!=='real')throw Error('Google je dostupný iba vo vlastnom pracovnom priestore.');
