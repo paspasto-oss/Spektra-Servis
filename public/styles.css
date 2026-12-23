@@ -341,3 +341,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #c20000;outline-offset:3p
  html[data-theme="dark"] .chip-radio span{background:#18212a;border-color:#3d4852;color:#e6edf3}
  html[data-theme="dark"] .chip-radio input:checked+span{background:#e6edf3;border-color:#e6edf3;color:#173247}
 }
+
+/* Celý kalendár na obrazovke: ponuka kalendára ☰ → „Celý kalendár na obrazovke“, späť tlačidlom × alebo v ponuke. */
+.calendar-full-off,.calendar-exit-full{display:none!important}
+html.calendar-full .calendar-full-on{display:none!important}
+html.calendar-full .calendar-full-off{display:inline-flex!important}
+html.calendar-full .calendar-shell{position:fixed;inset:0;z-index:40;height:100vh;height:100dvh;margin:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+html.calendar-full .calendar-shell>.topbar,html.calendar-full .calendar-shell>.storage-banner,html.calendar-full .calendar-shell>.app-footer,html.calendar-full .calendar-shell .google-status,html.calendar-full .calendar-shell .home-shortcuts,html.calendar-full .calendar-shell .page-heading,html.calendar-full .calendar-shell .calendar-help,html.calendar-full .calendar-shell .agenda,html.calendar-full .calendar-shell .calendar-footer{display:none!important}
+html.calendar-full .calendar-shell #main-content{display:flex;flex:1;flex-direction:column;min-height:0;padding:0;margin:0;width:100%;max-width:none}
+html.calendar-full .calendar-shell .home-planner,html.calendar-full .calendar-shell .calendar-layout{display:flex;flex:1;flex-direction:column;min-height:0;gap:0}
+html.calendar-full .calendar-shell .calendar-primary{display:flex;flex:1;flex-direction:column;min-height:0;border:0;border-radius:0;width:100%}
+html.calendar-full .calendar-shell .time-calendar{flex:1;min-height:0;max-height:none}
+html.calendar-full .calendar-exit-full{display:inline-flex!important}
