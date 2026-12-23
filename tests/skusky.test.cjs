@@ -74,3 +74,26 @@ test('Air tests: 150 mbar tightness and load test for pipes, STN EN 1610 method 
  sw.sewerAirEnd='80';assert.equal(verdict(sw),'Nevyhovela');
  assert.equal(sewerCalc({...sw,sewerDn:'300',sewerAirMethod:'LA'}).minutes,7);
 });
+
+test('Sewer sections are judged one by one and their lengths add up',()=>{
+ const sl=script.slice(script.indexOf('const num='),script.indexOf('/* ---------- Formulár'));
+ const c2={};vm.runInNewContext(sl+';this.api={verdict,autoConclusion,sewerSections,sectionCalc,sectionsLength};',c2);
+ const {verdict:v,autoConclusion:ac,sectionCalc,sectionsLength}=c2.api;
+ const secs=[{name:'Hala A západ',route:'DŠ5 – DŠ2b',dn:'250',length:'152',start:'100',end:'100'},{name:'Hala A východ',route:'DŠ8 – DŠ2b',dn:'200',length:'129',start:'100',end:'98'},{name:'Pripájací',route:'DŠ2b – V3',dn:'300',length:'8',start:'100',end:'100'}];
+ const d={testType:'sewerOut',testMedium:'air',sewerAirMethod:'LC',sewerDn:'110',leaks:'none',sewerSections:JSON.stringify(secs)};
+ assert.equal(sectionsLength(d),289);
+ assert.equal(sectionCalc(d,secs[0]).minutes,4,'DN 250 uses the DN 300 row of table 3');
+ assert.equal(sectionCalc(d,secs[1]).minutes,3);
+ assert.equal(v(d),'Vyhovela');assert.match(ac(d),/vo všetkých 3 skúšaných úsekoch/);
+ secs[1].end='80';d.sewerSections=JSON.stringify(secs);assert.equal(v(d),'Nevyhovela','one failing section fails the protocol');
+ secs[1].end='';d.sewerSections=JSON.stringify(secs);assert.equal(v(d),'Neúplné meranie');
+ assert.equal(v({...d,sewerSections:''}),'Neúplné meranie','without sections the single measurement is used');
+});
+
+test('Sewer form asks for the gauge, its calibration and the sections',()=>{
+ assert.match(html,/sewer-only">Meradlo – typ, rozsah a výrobné číslo/);
+ assert.match(html,/sewer-only">Kalibrácia \/ platnosť/);
+ assert.match(html,/id="sections-card"/);
+ assert.match(script,/need\('gaugeCalibration','Kalibrácia meradla'\)/);
+ assert.match(script,/sec\('Skúšané úseky'/);
+});
