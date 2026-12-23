@@ -50,7 +50,7 @@ export const APPS={quotes:'https://cenov-ponuky.vercel.app/mobile-v4/app.html',r
  * Explicit, one-use handoff to Cenové ponuky / RS2. With a frame the application opens inside
  * Spektra (same screen, same menu); without one it opens in a new window as before.
  */
-export function openIntegration(target: keyof typeof APPS, operation: 'catalog'|'prefill', payload?: unknown, frame?: HTMLIFrameElement): Promise<unknown> {
+export function openIntegration(target: keyof typeof APPS, operation: 'catalog'|'prefill'|'inspection', payload?: unknown, frame?: HTMLIFrameElement): Promise<unknown> {
  const nonce=crypto.randomUUID(), url=new URL(APPS[target]);url.searchParams.set('spektraBridge',nonce);
  let peer:Window|null;
  if(frame){url.searchParams.set('spektra','1');url.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');frame.src=url.href;peer=frame.contentWindow;}

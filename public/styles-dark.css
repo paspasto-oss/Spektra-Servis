@@ -118,4 +118,10 @@ html[data-theme="dark"]{--bg:#1c2225;--paper:#212a33;--ink:#cadae6;--muted:#b3ba
 :where(html[data-theme="dark"]) .quick-action:hover{background:#2f1c1c;border-color:#553f3f}
 :where(html[data-theme="dark"]) .agenda-choice:hover{border-color:#584141}
 :where(html[data-theme="dark"]) .chip-radio span{border:1px solid #42484f;background:#212a33;color:#cbd3dd}
+:where(html[data-theme="dark"]) .job-document{border:1px solid #42484f;background:#212a33;color:#cbd3dd}
+:where(html[data-theme="dark"]) .job-document:hover{background:#2f1c1c;border-color:#553f3f}
+:where(html[data-theme="dark"]) .job-document-state{background:#191c21;color:#bec4cd}
+:where(html[data-theme="dark"]) .job-document-state.ok{background:#101b14;color:#bfe0cb}
+:where(html[data-theme="dark"]) .job-document-state.bad{background:#221414}
+:where(html[data-theme="dark"]) .job-document-detail{color:#b9bdc4}
 }
