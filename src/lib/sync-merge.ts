@@ -1,4 +1,4 @@
-import { emptyData, validateData, nextNumber, type Data } from '../domain.js';
+import { newerDocuments, type JobDocuments, emptyData, validateData, nextNumber, type Data } from '../domain.js';
 export type ConflictChoice = 'local'|'remote';
 export interface MergeResult { data:Data; conflicts:string[] }
 export const equal = (a:unknown,b:unknown):boolean => JSON.stringify(a)===JSON.stringify(b);
@@ -14,6 +14,8 @@ export function mergeData(base:Data, local:Data, remote:Data, choice?:ConflictCh
    for(const key of new Set([...Object.keys(ll),...Object.keys(rr)])) {
     // These are counters/timestamps, not business fields; preserve the greatest observed value.
     if(['updatedAt','version'].includes(key)){out[key]=ll[key]!>rr[key]!?ll[key]:rr[key];continue;}
+    // Odvodený stav z Cenových ponúk: platí novší, technik nič nerieši.
+    if(key==='documents'&&path.startsWith('jobs/')){out[key]=newerDocuments(ll[key] as JobDocuments,rr[key] as JobDocuments);continue;}
     out[key]=value(bb[key],ll[key],rr[key],path+'.'+key);
    }return out;
   }

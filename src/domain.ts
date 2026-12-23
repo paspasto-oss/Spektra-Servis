@@ -9,13 +9,51 @@ export type JobStatus = keyof typeof STATUSES;
 export interface Base { id: string; createdAt: string; updatedAt: string }
 export interface Customer extends Base { name: string; company: string; ico?: string; dic?: string; icDph?: string; phone: string; email: string; address: string; notes: string; archived: boolean }
 export interface Device extends Base { customerId: string; type: keyof typeof DEVICE_TYPES; manufacturer: string; model: string; serial: string; location: string; nextService: string; notes: string; archived: boolean }
-export interface Job extends Base { number: string; customerId: string; deviceId: string; title: string; kind: Kind; status: JobStatus; start: string; duration: number; address: string; issue: string; resolution: string; result: 'pending' | 'ok' | 'fail'; payment: 'unpaid' | 'paid'; amount: number | null; costing?: CostLine[]; googleEvent?: {calendarId:string;eventId:string}; customerNotifications?:boolean; version: number }
+export const INSPECTION_STATES = { draft: 'Rozpracovaná', in_progress: 'Rozpracovaná', completed: 'Dokončená', approved: 'Schválená', converted: 'Dokončená', cancelled: 'Zrušená', archived: 'Archív' } as const;
+export const QUOTE_STATES = { lead: 'Rozpracovaná', draft: 'Rozpracovaná', ready: 'Na schválenie', sent: 'Odoslaná', approved: 'Schválená', rejected: 'Odmietnutá' } as const;
+/** Stav dokumentov vedených v Cenových ponukách; Servis ho iba zobrazuje, nikdy neupravuje. */
+export interface JobInspection { id: string; status: keyof typeof INSPECTION_STATES; photos: number; updatedAt: string }
+export interface JobQuote { id: string; number: string; status: keyof typeof QUOTE_STATES; total: number | null; count: number; updatedAt: string }
+export interface JobDocuments { inspection?: JobInspection; quote?: JobQuote }
+export interface Job extends Base { documents?: JobDocuments;  number: string; customerId: string; deviceId: string; title: string; kind: Kind; status: JobStatus; start: string; duration: number; address: string; issue: string; resolution: string; result: 'pending' | 'ok' | 'fail'; payment: 'unpaid' | 'paid'; amount: number | null; costing?: CostLine[]; googleEvent?: {calendarId:string;eventId:string}; customerNotifications?:boolean; version: number }
 export interface Tip extends Base { title: string; category: 'fault' | 'tip' | 'regulation'; manufacturer: string; model: string; code: string; symptoms: string; solution: string; source: string; verification: 'draft' | 'field' | 'manufacturer'; verifiedAt: string; jobId: string }
 export interface Attachment extends Base { name:string; mime:string; bytes:number; jobId:string; itemId:string; driveAccount:string; manualId:string }
 export interface SppReport extends Base { reportNo:string; customerId:string; customerName:string; address:string; inspectionDate:string; state:'draft'|'ready'|'issued'; payload:string }
 export const SPP_PROFILE_FIELDS = ['technician','certificate','employerName','employerAuthorization','group','gas','operatingPressure','mop','dimensions','pressureTestType','medium','pressureMode','pressurePreset','strengthPressure','strengthMinutes','tightPressure','tightMinutes','settlingMinutes','procedure','procedureArticle','instruments','strengthGauge','strengthGaugeMax','strengthGaugeResolution','strengthCalibration','tightGauge','tightGaugeMax','tightGaugeResolution','tightCalibration','signatureMode'] as const;
 export interface Settings { technician: string; company: string; baseAddress: string; sppProfile?: { version:1; values:Record<string,string> } }
 export interface Data { schemaVersion: 1; revision: number; customers: Customer[]; devices: Device[]; jobs: Job[]; tips: Tip[]; settings: Settings; lastBackup: string; stocks?: Stock[]; catalogImportedAt?: string; attachments?: Attachment[]; sppReports?:SppReport[]; testReports?:SppReport[] }
+export function validateDocuments(input: unknown): JobDocuments {
+  const bad = (): never => { throw new Error('Neplatné údaje: dokumenty zákazky'); };
+  const obj = (v: unknown): Record<string, unknown> => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : bad();
+  const str = (v: unknown, max: number): string => typeof v === 'string' && v.length <= max ? v : bad();
+  const num = (v: unknown, max: number): number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : bad();
+  const when = (v: unknown): string => { const s = str(v, 40); return Number.isFinite(Date.parse(s)) ? s : bad(); };
+  const one = <T extends object>(v: unknown, states: T): keyof T => typeof v === 'string' && Object.hasOwn(states, v) ? v as keyof T : bad();
+  const root = obj(input), out: JobDocuments = {};
+  if (root.inspection !== undefined) { const i = obj(root.inspection); out.inspection = { id: str(i.id, 200), status: one(i.status, INSPECTION_STATES), photos: num(i.photos, 1000), updatedAt: when(i.updatedAt) }; }
+  if (root.quote !== undefined) { const q = obj(root.quote); out.quote = { id: str(q.id, 200), number: str(q.number, 80), status: one(q.status, QUOTE_STATES), total: q.total === null ? null : num(q.total, 100000000), count: num(q.count, 10000), updatedAt: when(q.updatedAt) }; }
+  return out;
+}
+/** Prevezme nahlásené stavy k existujúcim zákazkám. Vráti null, ak sa nič nezmenilo. */
+export function applyJobLinks(data: Data, input: unknown): Data | null {
+  if (!Array.isArray(input) || input.length > 5000) return null;
+  let next: Data | null = null;
+  for (const raw of input) {
+    const index = data.jobs.findIndex(j => j.id === (raw as { jobId?: unknown } | null)?.jobId); if (index < 0) continue;
+    let incoming: JobDocuments; try { incoming = validateDocuments({ inspection: (raw as JobDocuments).inspection, quote: (raw as JobDocuments).quote }); } catch { continue; }
+    const old = (next || data).jobs[index]!.documents || {}, merged = newerDocuments(old, incoming);
+    // Samotný posun času nie je zmena, inak by každé písmeno v obhliadke spustilo synchronizáciu.
+    const visible = (d: JobDocuments): string => JSON.stringify([d.inspection, d.quote].map(x => x && { ...x, updatedAt: '' }));
+    if (visible(merged) === visible(old)) continue;
+    next ||= structuredClone(data); next.jobs[index]!.documents = merged;
+  }
+  return next;
+}
+export function newerDocuments(a: JobDocuments = {}, b: JobDocuments = {}): JobDocuments {
+  const pick = <T extends { updatedAt: string }>(x?: T, y?: T): T | undefined => !x ? y : !y ? x : y.updatedAt > x.updatedAt || (y.updatedAt === x.updatedAt && JSON.stringify(y) > JSON.stringify(x)) ? y : x;
+  const inspection = pick(a.inspection, b.inspection), quote = pick(a.quote, b.quote);
+  return { ...(inspection ? { inspection } : {}), ...(quote ? { quote } : {}) };
+}
 export const stamp = (): Base => { const now = new Date().toISOString(); return { id: crypto.randomUUID(), createdAt: now, updatedAt: now }; };
 export function emptyData(): Data { return { schemaVersion: 1, revision: 0, customers: [], devices: [], jobs: [], tips: [], settings: { technician: 'Pavol Pastorek', company: 'Spektra Install s.r.o.', baseAddress: 'Hollého 210, Rajec' }, lastBackup: '' }; }
 export const customerPhoneKey=(value:string):string=>{const digits=value.replace(/\D/g,'');return digits.length>=9?digits.slice(-9):digits;};
@@ -53,7 +91,7 @@ export function validateData(input: unknown): Data {
     lastBackup: str(root.lastBackup, 'čas zálohy', 40), ...(root.stocks===undefined ? {} : {stocks:validateStocks(root.stocks)}), ...(root.catalogImportedAt===undefined ? {} : {catalogImportedAt:str(root.catalogImportedAt,'čas importu',40)}),
     customers: arr(root.customers, 'zákazníci', o => ({ ...base(o), name: str(o.name, 'meno', 160), company: str(o.company, 'firma', 200), ico: str(o.ico ?? '', 'IČO', 20), dic: str(o.dic ?? '', 'DIČ', 30), icDph: str(o.icDph ?? '', 'IČ DPH', 30), phone: str(o.phone, 'telefón', 60), email: str(o.email, 'e-mail', 200), address: str(o.address, 'adresa', 400), notes: str(o.notes, 'poznámka'), archived: bool(o.archived, 'archív zákazníka') })),
     devices: arr(root.devices, 'zariadenia', o => ({ ...base(o), customerId: str(o.customerId, 'zákazník', 80), type: choice(o.type, Object.keys(DEVICE_TYPES), 'typ zariadenia') as Device['type'], manufacturer: str(o.manufacturer, 'výrobca', 120), model: str(o.model, 'model', 160), serial: str(o.serial, 'výrobné číslo', 160), location: str(o.location, 'umiestnenie', 400), nextService: date(o.nextService, 'ďalší servis'), notes: str(o.notes, 'poznámka'), archived: bool(o.archived, 'archív zariadenia') })),
-    jobs: arr(root.jobs, 'zákazky', o => ({ ...base(o), ...(o.googleEvent===undefined?{}:{googleEvent:{calendarId:str(obj(o.googleEvent,'Google väzba').calendarId,'Google kalendár',1024),eventId:str(obj(o.googleEvent,'Google väzba').eventId,'Google udalosť',1024)}}), ...(o.customerNotifications===undefined?{}:{customerNotifications:bool(o.customerNotifications,'upozornenia zákazníkovi')}), ...(o.costing===undefined?{}:{costing:validateLines(o.costing)}), number: str(o.number, 'číslo zákazky', 40), customerId: str(o.customerId, 'zákazník', 80), deviceId: str(o.deviceId, 'zariadenie', 80), title: str(o.title, 'názov', 200), kind: choice(o.kind, Object.keys(KINDS), 'druh práce') as Kind, status: choice(o.status, Object.keys(STATUSES), 'stav zákazky') as JobStatus, start: str(o.start, 'začiatok', 40), duration: num(o.duration, 'dĺžka', 5, 1440), address: str(o.address, 'adresa', 400), issue: str(o.issue, 'problém'), resolution: str(o.resolution, 'riešenie'), result: choice(o.result, ['pending', 'ok', 'fail'], 'technický výsledok'), payment: choice(o.payment, ['unpaid', 'paid'], 'úhrada'), amount: o.amount === null ? null : num(o.amount, 'suma', 0, 1000000), version: num(o.version, 'verzia udalosti', 0, Number.MAX_SAFE_INTEGER) })),
+    jobs: arr(root.jobs, 'zákazky', o => ({ ...base(o), ...(o.googleEvent===undefined?{}:{googleEvent:{calendarId:str(obj(o.googleEvent,'Google väzba').calendarId,'Google kalendár',1024),eventId:str(obj(o.googleEvent,'Google väzba').eventId,'Google udalosť',1024)}}), ...(o.customerNotifications===undefined?{}:{customerNotifications:bool(o.customerNotifications,'upozornenia zákazníkovi')}), ...(o.documents===undefined?{}:{documents:validateDocuments(o.documents)}), ...(o.costing===undefined?{}:{costing:validateLines(o.costing)}), number: str(o.number, 'číslo zákazky', 40), customerId: str(o.customerId, 'zákazník', 80), deviceId: str(o.deviceId, 'zariadenie', 80), title: str(o.title, 'názov', 200), kind: choice(o.kind, Object.keys(KINDS), 'druh práce') as Kind, status: choice(o.status, Object.keys(STATUSES), 'stav zákazky') as JobStatus, start: str(o.start, 'začiatok', 40), duration: num(o.duration, 'dĺžka', 5, 1440), address: str(o.address, 'adresa', 400), issue: str(o.issue, 'problém'), resolution: str(o.resolution, 'riešenie'), result: choice(o.result, ['pending', 'ok', 'fail'], 'technický výsledok'), payment: choice(o.payment, ['unpaid', 'paid'], 'úhrada'), amount: o.amount === null ? null : num(o.amount, 'suma', 0, 1000000), version: num(o.version, 'verzia udalosti', 0, Number.MAX_SAFE_INTEGER) })),
     tips: arr(root.tips, 'poradňa', o => ({ ...base(o), title: str(o.title, 'názov', 200), category: choice(o.category, ['fault', 'tip', 'regulation'], 'kategória rady'), manufacturer: str(o.manufacturer, 'výrobca', 120), model: str(o.model, 'model', 160), code: str(o.code, 'kód', 80), symptoms: str(o.symptoms, 'prejav'), solution: str(o.solution, 'riešenie'), source: str(o.source, 'zdroj', 2000), verification: choice(o.verification, ['draft', 'field', 'manufacturer'], 'overenie'), verifiedAt: date(o.verifiedAt, 'dátum overenia'), jobId: str(o.jobId, 'odkaz na zákazku', 80) }))
   };
   if(settings.sppProfile!==undefined){
