@@ -19,6 +19,7 @@ try {
             $c=$l.GetContext(); $path=$c.Request.Url.AbsolutePath; $code=200; $type='application/json; charset=utf-8'
             $body=(New-Object IO.StreamReader($c.Request.InputStream,[Text.Encoding]::UTF8)).ReadToEnd()
             $mode=Get-Content (Join-Path $dir 'mode')
+            if ($path -eq '/stop') { $c.Response.Close(); $l.Stop(); return }
             Add-Content (Join-Path $dir 'calls') $path
             if ($path -eq '/status') { $type='text/xml'; $out='<mServer><companyDetail><databaseName>53690036_2027.mdb</databaseName><year>2027</year></companyDetail></mServer>' }
             elseif ($path -eq '/xml') { $type='text/xml'; $out='<rsp:responsePack xmlns:rsp="http://www.stormware.cz/schema/version_2/response.xsd" xmlns:lst="http://www.stormware.cz/schema/version_2/list_stock.xsd" xmlns:stk="http://www.stormware.cz/schema/version_2/stock.xsd" ico="53690036" state="ok"><rsp:responsePackItem state="ok"><lst:listStock state="ok" dateTimeStamp="2027-01-05T08:00:00"><lst:stock><stk:stockHeader><stk:id>1</stk:id><stk:code>MK3</stk:code><stk:name>Montaz</stk:name><stk:purchasingPrice>150.5</stk:purchasingPrice><stk:sellingPrice>350</stk:sellingPrice><stk:count>0</stk:count></stk:stockHeader></lst:stock></lst:listStock></rsp:responsePackItem></rsp:responsePack>' }
@@ -68,6 +69,8 @@ try {
     Assert-True (!(Test-Path (Join-Path $dir 'export.tmp.xml'))) 'Temporary export left behind'
     Write-Host 'Sync tests passed.'
 } finally {
-    if ($server) { Stop-Job $server; Remove-Job $server -Force }
+    if ($server) { try { Invoke-WebRequest -UseBasicParsing 'http://localhost:8099/stop' -TimeoutSec 5 | Out-Null } catch {}; Wait-Job $server -Timeout 10 | Out-Null; Remove-Job $server -Force }
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 }
+# The last child process intentionally ended with code 3.
+exit 0
