@@ -9,10 +9,12 @@ try {
     Write-Host 'Nacitavam ceny z POHODY a porovnavam ich s Cenovymi ponukami...'
     & $exe -NoProfile -ExecutionPolicy Bypass -File $sync -Interactive -PreviewPrices
     if ($LASTEXITCODE -ne 0) { throw 'Nahlad sa nepodaril. Ceny zostali bez zmeny.' }
-    if ((Read-Host 'Zapisat tieto ceny a zapnut prenos kazdych 15 minut? Napiste ANO') -ne 'ANO') { Write-Host 'Ceny sa nezapli. Zasoby v Servise bezia dalej.'; Read-Host 'Enter na zatvorenie' | Out-Null; exit 0 }
+    if ((Read-Host 'Zapisat tieto ceny a zapnut prenos raz denne o 19:00? Napiste ANO') -ne 'ANO') { Write-Host 'Ceny sa nezapli. Zasoby v Servise bezia dalej podla povodneho planu.'; Read-Host 'Enter na zatvorenie' | Out-Null; exit 0 }
+    . (Join-Path $PSScriptRoot 'Schedule.ps1')
+    Set-EveningTask '19:00'
     Set-Content -LiteralPath (Join-Path $dest 'ceny-zapnute.txt') -Value (Get-Date -Format o) -Encoding ASCII
     & $exe -NoProfile -ExecutionPolicy Bypass -File $sync -Interactive
     if ($LASTEXITCODE -ne 0) { throw 'Zapis cien zlyhal. Pozrite vypis vyssie; dalsi pokus prebehne automaticky.' }
-    Write-Host 'HOTOVO. Ceny v Cenovych ponukach sa budu obnovovat z POHODY.' -ForegroundColor Green
+    Write-Host 'HOTOVO. Ceny v Cenovych ponukach a zasoby sa obnovia raz denne o 19:00. Cas zmeni Nastavit-cas.cmd, okamzity prenos Synchronizovat-teraz.cmd.' -ForegroundColor Green
 } catch { Write-Host $_.Exception.Message -ForegroundColor Red }
 Read-Host 'Enter na zatvorenie' | Out-Null

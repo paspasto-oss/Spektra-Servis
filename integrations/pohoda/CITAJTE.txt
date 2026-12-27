@@ -7,7 +7,9 @@ SPEKTRA - SYNCHRONIZÁCIA ZÁSOB POHODA
 4. Počkajte na HOTOVO. Otvorte Spektra Servis → Zásoby → Obnoviť.
 
 Inštalátor najprv vykoná skutočný prenos; až po úspechu nastaví úlohu
-každých 15 minút. Používateľ musí byť prihlásený vo Windows, počítač
+raz denne o 19:00 (čas zmení Nastavit-cas.cmd). Ak bol počítač vypnutý,
+prenos sa spustí po ďalšom prihlásení. Pri výpadku sa skúsi ešte 3-krát po
+15 minútach. Okamžitý prenos: Synchronizovat-teraz.cmd. Používateľ musí byť prihlásený vo Windows, počítač
 zapnutý a mServer spustený. Po reštarte znova spustite mServer.
 Program mServer nespúšťa, nezastavuje a neotvára port do internetu.
 Pri vypnutom PC/mServeri zostáva v Spektre posledný úspešný stav a jeho dátum.
@@ -24,7 +26,7 @@ CENY DO CENOVÝCH PONÚK (voliteľné)
 2. Dvojklik na Zapnut-ceny.cmd. Najprv ukáže náhľad: koľko cien sa zmení
    a najväčšie rozdiely. Zapíše ich až po napísaní ANO. Heslá netreba zadávať.
 Potom sa kód, názov, jednotka, množstvo, nákupná a predajná cena bez DPH
-obnovujú každých 15 minút spolu so zásobami. Ponuky sa nemenia.
+obnovujú raz denne spolu so zásobami. Ponuky sa nemenia.
 Preskočia sa karty bez kódu, s rovnakým kódom a rozdielnou cenou v tom istom
 členení, s nejasným kódom alebo s cenou nad 1 000 000 €. Ich zoznam je
 v Cenových ponukách na stránke Aktualizovať zásoby.

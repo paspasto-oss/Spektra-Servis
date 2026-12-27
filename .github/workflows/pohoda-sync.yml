@@ -18,3 +18,6 @@ jobs:
       - name: Preview, publish and failure handling against a local stand-in
         shell: powershell
         run: ./integrations/pohoda/Test-Sync.ps1
+      - name: Daily evening schedule and retries
+        shell: powershell
+        run: ./integrations/pohoda/Test-Schedule.ps1

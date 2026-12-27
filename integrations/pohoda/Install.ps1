@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 try {
-    Write-Host 'SPEKTRA - automaticka synchronizacia zasob kazdych 15 minut'
+    Write-Host 'SPEKTRA - automaticka synchronizacia zasob raz denne vecer'
     Write-Host 'Spustite na pocitaci SPEKTRA pod beznym Windows pouzivatelom. mServer Spektra musi bezat na porte 8080.'
     $dest = Join-Path $env:LOCALAPPDATA 'Spektra-PohodaSync'
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
@@ -23,12 +23,9 @@ try {
     $exe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     & $exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dest 'Sync.ps1') -Interactive
     if ($LASTEXITCODE -notin @(0,2)) { throw 'Prvy prenos zlyhal. Automaticka uloha nebola vytvorena. Pozrite vypis vyssie.' }
-    $action = New-ScheduledTaskAction -Execute $exe -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $dest 'Sync.ps1')+'"')
-    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(15) -RepetitionInterval (New-TimeSpan -Minutes 15)
-    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 12) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-    $principal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName 'Spektra - synchronizacia POHODA' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Write-Host 'HOTOVO. Prvy prenos prebehol. Dalsie prenosy kazdych 15 minut pri prihlasenom Windows a spustenom mServeri.' -ForegroundColor Green
+    . (Join-Path $PSScriptRoot 'Schedule.ps1')
+    Set-EveningTask '19:00'
+    Write-Host 'HOTOVO. Prvy prenos prebehol. Dalsie raz denne o 19:00 pri prihlasenom Windows a spustenom mServeri. Cas zmeni Nastavit-cas.cmd.' -ForegroundColor Green
     Write-Host 'Ceny do Cenovych ponuk zapnete suborom Zapnut-ceny.cmd.'
     Write-Host ('Zaznam priebehu: '+(Join-Path $dest 'Synchronizacia.log'))
 } catch { Write-Host $_.Exception.Message -ForegroundColor Red }
