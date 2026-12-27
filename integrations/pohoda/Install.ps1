@@ -22,13 +22,14 @@ try {
     (New-Object Management.Automation.PSCredential($email,$secret)) | Export-Clixml (Join-Path $dest 'spektra.credential.xml')
     $exe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     & $exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dest 'Sync.ps1') -Interactive
-    if ($LASTEXITCODE -ne 0) { throw 'Prvy prenos zlyhal. Automaticka uloha nebola vytvorena. Pozrite vypis vyssie.' }
+    if ($LASTEXITCODE -notin @(0,2)) { throw 'Prvy prenos zlyhal. Automaticka uloha nebola vytvorena. Pozrite vypis vyssie.' }
     $action = New-ScheduledTaskAction -Execute $exe -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $dest 'Sync.ps1')+'"')
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(15) -RepetitionInterval (New-TimeSpan -Minutes 15)
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 12) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     $principal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName 'Spektra - synchronizacia POHODA' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
     Write-Host 'HOTOVO. Prvy prenos prebehol. Dalsie prenosy kazdych 15 minut pri prihlasenom Windows a spustenom mServeri.' -ForegroundColor Green
+    Write-Host 'Ceny do Cenovych ponuk zapnete suborom Zapnut-ceny.cmd.'
     Write-Host ('Zaznam priebehu: '+(Join-Path $dest 'Synchronizacia.log'))
 } catch { Write-Host $_.Exception.Message -ForegroundColor Red }
 Read-Host 'Enter na zatvorenie' | Out-Null

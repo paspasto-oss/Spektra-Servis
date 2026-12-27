@@ -1,7 +1,7 @@
 SPEKTRA - SYNCHRONIZÁCIA ZÁSOB POHODA
 
 1. Rozbaľte celý ZIP na počítači SPEKTRA.
-2. Spustite POHODA mServer „Spektra“ (port 8080, firma 53690036_2026.mdb).
+2. Spustite POHODA mServer „Spektra“ (port 8080, firma 53690036, aktuálny rok).
 3. Dvojklik na Spustit-instalaciu.cmd. Zadajte meno a heslo do POHODY,
    potom email a heslo aktívneho administrátora Spektry / Cenových ponúk.
 4. Počkajte na HOTOVO. Otvorte Spektra Servis → Zásoby → Obnoviť.
@@ -15,8 +15,21 @@ Pri vypnutom PC/mServeri zostáva v Spektre posledný úspešný stav a jeho dá
 Množstvo „Na sklade“ = POHODA count, „Na výdaj“ = countIssue.
 Chýbajúce množstvo zostáva neznáme, nie nula. Rovnaké kódy sa nezlučujú:
 každá karta sa identifikuje interným ID POHODY. Do POHODY sa nezapisuje.
-Katalóg Cenových ponúk sa nemení. Prenášajú sa iba identifikácia karty,
-názov, jednotka, sklad, množstvá a čas exportu; ceny a kontakty sa neposielajú.
+Do zásob Servisu sa prenášajú iba identifikácia karty, názov, jednotka, sklad,
+množstvá a čas exportu; ceny a kontakty nie.
+
+CENY DO CENOVÝCH PONÚK (voliteľné)
+1. V Supabase raz spustite súbor 20261227090000_pohoda_catalog_sync.sql
+   (Cenov-ponuky, mobile-v4/supabase/migrations).
+2. Dvojklik na Zapnut-ceny.cmd. Najprv ukáže náhľad: koľko cien sa zmení
+   a najväčšie rozdiely. Zapíše ich až po napísaní ANO. Heslá netreba zadávať.
+Potom sa kód, názov, jednotka, množstvo, nákupná a predajná cena bez DPH
+obnovujú každých 15 minút spolu so zásobami. Ponuky sa nemenia.
+Preskočia sa karty bez kódu, s rovnakým kódom a rozdielnou cenou v tom istom
+členení, s nejasným kódom alebo s cenou nad 1 000 000 €. Ich zoznam je
+v Cenových ponukách na stránke Aktualizovať zásoby.
+Prenos cien sa sám zastaví, ak v exporte chýba viac než 10 % kariet alebo cien
+(napr. používateľ POHODY nemá právo na ceny). Vypnutie: Vypnut-ceny.cmd.
 
 Heslá sú uložené šifrovane systémom Windows pre aktuálneho používateľa
 na tomto počítači v %LOCALAPPDATA%\Spektra-PohodaSync.
@@ -30,5 +43,6 @@ vrátane uložených prihlasovacích údajov. Údaje v Spektre zostanú.
 Chyby: Synchronizacia.log v uvedenom priečinku. HTTP 400 pri publikovaní
 môže znamenať neúplný export (pokles kariet o viac než 10 %), nesprávny
 čas PC alebo zamietnuté oprávnenie. Starý úspešný stav sa neprepíše.
-Nastavenie je určené pre účtovný rok 2026; pred prechodom na nový rok
-sa musí aktualizovať kontrola databázy a cloudového prijímača.
+NOVÝ ÚČTOVNÝ ROK: skript prijme databázu 53690036_RRRR.mdb od roku 2026.
+Pred prechodom na rok 2027 raz spustite v Supabase accounting-year.sql
+a potom v mServeri vyberte novú databázu. Starší rok sa už neprijme.

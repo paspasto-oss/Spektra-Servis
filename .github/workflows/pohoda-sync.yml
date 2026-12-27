@@ -1,0 +1,20 @@
+name: POHODA sync scripts
+on:
+  pull_request:
+    paths: ['integrations/pohoda/**', '.github/workflows/pohoda-sync.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser tests (Windows PowerShell 5.1, Slovak number format)
+        shell: powershell
+        run: |
+          [Threading.Thread]::CurrentThread.CurrentCulture = 'sk-SK'
+          ./integrations/pohoda/Test-Parser.ps1
+      - name: Preview, publish and failure handling against a local stand-in
+        shell: powershell
+        run: ./integrations/pohoda/Test-Sync.ps1
