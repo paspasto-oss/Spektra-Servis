@@ -353,3 +353,14 @@ html.calendar-full .calendar-shell .home-planner,html.calendar-full .calendar-sh
 html.calendar-full .calendar-shell .calendar-primary{display:flex;flex:1;flex-direction:column;min-height:0;border:0;border-radius:0;width:100%}
 html.calendar-full .calendar-shell .time-calendar{flex:1;min-height:0;max-height:none}
 html.calendar-full .calendar-exit-full{display:inline-flex!important}
+
+/* Obhliadka a ponuka priamo na karte zákazky. */
+.job-documents{display:grid;gap:6px;margin-top:10px;justify-items:start}
+.job-document{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;width:100%;min-height:44px;padding:8px 12px;border:1px solid #dce1e7;border-radius:10px;background:#fff;color:#283748;font-size:13px;text-align:left;cursor:pointer}
+.job-document:hover{background:#fff6f6;border-color:#f0c9c9}
+.job-document .icon{width:17px;height:17px;color:var(--red)}
+.job-document-name{font-weight:650}
+.job-document-state{padding:2px 9px;border-radius:999px;background:#eef1f5;color:#475569;font-size:12px;font-weight:650}
+.job-document-state.ok{background:#dff3e6;color:#176b35}
+.job-document-state.bad{background:#fde3e3;color:#a31515}
+.job-document-detail{margin-left:auto;color:#5b6675;font-size:12px}

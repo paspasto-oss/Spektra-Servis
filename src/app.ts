@@ -12,7 +12,7 @@ import { APPS, openIntegration, mapStocks, mergeStockCatalog, totals, type CostL
 import { mergeContacts, money, costSummary, costRows, readCostRows } from './modules/commerce.js';
 import {googleSyncState,googleAction,loadGoogleState,beginGoogleConnect,finishGoogleConnect,loadGoogleEvents,googleUrl,googleLink,eventRange,resetGoogleSync} from './lib/google-sync.js';
 import { setManualRefresh, uploadManual, deleteManual, manualFilter } from './modules/manuals.js';
-import { APP_VERSION, emptyData, stamp, validateData, nextNumber, normalize, sameCustomer, type Data, type Job, type Customer, type Device, type Tip, type SppReport } from './domain.js';
+import { applyJobLinks, APP_VERSION, emptyData, stamp, validateData, nextNumber, normalize, sameCustomer, type Data, type Job, type Customer, type Device, type Tip, type SppReport } from './domain.js';
 import { today, addDays, dateLabel, localDate, toUtc, googleCalendarUrl, makeIcs, conflicts } from './lib/calendar.js';
 import { load, save, type Workspace } from './lib/store.js';
 import { download, exportBackup, importBackup } from './lib/backup.js';
@@ -229,17 +229,22 @@ async function act(action: string, el: HTMLElement): Promise<void> {
       await commit(next);message(`Prenesených ${next.stocks.length} skladových kariet a ${next.customers.length-count} nových kontaktov.`);
     } finally {integrationBusy=false;} return;
   }
-  if(action==='job-quotes'||action==='job-rs2') {
+  if(action==='job-montage') {
+    const job=data.jobs.find(j=>j.id===id);if(!job)throw Error('Zákazka sa nenašla.');
+    if(dirty)throw Error('Najskôr uložte rozpracované zmeny.');
+    openEditor('job','',{customerId:job.customerId,deviceId:job.deviceId,kind:'montaz',title:'Montáž — '+(job.title.replace(/^obhliadka\s*[—–:-]*\s*/i,'')||job.title),address:job.address,issue:`Podľa schválenej ponuky ${job.documents?.quote?.number||''} zo zákazky ${job.number}.`.replace('  ',' ')});return;
+  }
+  if(action==='job-quotes'||action==='job-rs2'||action==='job-inspection') {
     if(dirty)throw Error('Najskôr uložte rozpracované zmeny.');
     if(state.workspace!=='real')throw Error('Ukážkové zákazky sa neprenášajú.');
     const job=data.jobs.find(j=>j.id===id);if(!job)throw Error('Zákazka sa nenašla.');
-    const target=action==='job-quotes'?'quotes':'rs2';
+    const target=action==='job-rs2'?'rs2':'quotes',inspection=action==='job-inspection';
     if(dialog.open&&!closeEditor())return;
     nav(target);
     const frame=document.querySelector<HTMLIFrameElement>(`.module-frame[data-agenda="${target}"]`)||undefined;
-    message(`Otváram ${target==='quotes'?'Cenové ponuky':'RS2'} s údajmi zákazky ${job.number}…`);
-    await openIntegration(target,'prefill',{job,customer:data.customers.find(c=>c.id===job.customerId),device:data.devices.find(d=>d.id===job.deviceId)},frame);
-    message('Údaje boli predvyplnené. Dokončite a uložte dokument.');return;
+    message(`Otváram ${inspection?'obhliadku':target==='quotes'?'Cenové ponuky':'RS2'} k zákazke ${job.number}…`);
+    const result=await openIntegration(target,inspection?'inspection':'prefill',{job,customer:data.customers.find(c=>c.id===job.customerId),device:data.devices.find(d=>d.id===job.deviceId)},frame);
+    message((result as {opened?:boolean}|null)?.opened?`Otvorený dokument zákazky ${job.number}.`:'Údaje boli predvyplnené. Dokončite a uložte dokument.');return;
   }
   if(action==='cost-job') {if(dirty)throw Error('Najskôr uložte zákazku.');if(!closeEditor())return;costJobId=id;costRevision=data.revision;costLines=structuredClone(data.jobs.find(j=>j.id===id)?.costing||[]);showCost();return;}
   if(action==='cost-add'||action==='cost-remove'||action==='cost-labor'||action==='cost-transport') {
@@ -408,6 +413,21 @@ document.addEventListener('change', event => {
 window.addEventListener('hashchange', () => { const route = location.hash.slice(1); if (route && state.route !== route) { if(sppDirty&&!confirm('SPP správa obsahuje neuložené zmeny. Opustiť ju bez uloženia?')){history.replaceState(null,'','#'+state.route);return;} sppDirty=false; if (dialog.open && !closeEditor()) { history.replaceState(null, '', '#' + state.route); return; } state.route = routes.some(r => r[0] === route) || route === 'settings' ? route : 'home'; state.query = ''; state.filter = ''; state.selectedCustomer = ''; render(); } });
 window.addEventListener('beforeunload', event => { if (dirty || sppDirty || busy || oneDriveBusy || fileBusy || syncBusy) { event.preventDefault(); event.returnValue = ''; } });
 window.addEventListener('online', render); window.addEventListener('offline', render);
+// Cenové ponuky hlásia číslo, stav a sumu dokumentov patriacich k zákazkám.
+let pendingLinks:unknown[]=[],linkTimer:ReturnType<typeof setTimeout>|undefined;
+async function flushLinks():Promise<void>{
+ linkTimer=undefined;if(!pendingLinks.length)return;
+ // Otvorený formulár by po zmene dát prišiel o možnosť uloženia, preto počká.
+ if(!ready||busy||syncBusy||dialog.open||state.workspace!=='real'){linkTimer=setTimeout(()=>void flushLinks(),1500);return;}
+ const batch=pendingLinks;pendingLinks=[];
+ try{const next=applyJobLinks(data,batch);if(next)await commit(next);}
+ catch(err){fail(err);}
+}
+window.addEventListener('message',event=>{
+ const frame=document.querySelector<HTMLIFrameElement>('.module-frame[data-agenda="quotes"]');
+ if(event.origin!==new URL(APPS.quotes).origin||!frame||event.source!==frame.contentWindow||event.data?.type!=='spektra-links'||!Array.isArray(event.data.links)||event.data.links.length>5000)return;
+ pendingLinks.push(...event.data.links);linkTimer??=setTimeout(()=>void flushLinks(),300);
+});
 window.addEventListener('message',event=>{
  const frame=document.querySelector<HTMLIFrameElement>('.spp-frame,.tests-frame');
  if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow||!event.data||typeof event.data!=='object')return;

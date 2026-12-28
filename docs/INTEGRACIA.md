@@ -11,7 +11,9 @@ Táto etapa prepája existujúce aplikácie cez nové okno a jednorazový postMe
 - Pole DPH nie je v existujúcom exporte listStocks. Pri dostatočnej jednotkovej cene sa odvodí z netto/brutto; inak treba sadzbu skontrolovať ručne. Pri vložení neznámej sadzby UI upozorní na predvolených 23 %.
 - Ponuka preberá zákazníka aj položky do existujúceho editora ponúk; neukladá sa automaticky. Ponuky majú jednu sadzbu DPH, preto zmiešané sadzby prenos odmietne.
 - RS2 preberá kontakt, adresu a zariadenie; merania, technický výsledok, úhradu ani dátum kontroly nevyvodzuje. Pri rozpracovanej správe vyžaduje potvrdenie nahradenia kontaktných údajov. Pred uložením treba skontrolovať celý formulár.
-- Dokumenty sa nevracajú automaticky do Servisu a zmeny v iných aplikáciách sa automaticky nesynchronizujú.
+- **Obhliadka** a **Cenová ponuka** zákazky otvoria existujúci dokument podľa `service_job_id`; ak ešte nie je, založia nový. Ďalšia ponuka vznikne iba na výslovné kliknutie.
+- Cenové ponuky hlásia späť správou `spektra-links` číslo, stav, sumu ponuky a stav a počet fotiek obhliadky. Servis ich ukladá do `job.documents`, iba zobrazuje a pri súbehu zariadení použije novší záznam. Stav sa obnoví, keď je v Servise otvorená agenda Ponuky.
+- Ostatné dokumenty (RS2) sa do Servisu automaticky nevracajú.
 
 ## Vydanie
 
