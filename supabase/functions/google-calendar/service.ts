@@ -57,6 +57,27 @@ export function createHandler(db:any,http:typeof fetch=fetch){
    }
   }return event;
  }
+ // Odošle ju iba technik potvrdením v aplikácii; ten istý termín zariadenia nikdy dvakrát.
+ async function serviceMail(c:RecordData,body:RecordData,api:any){
+  if(!c.mail_enabled)throw Error('Povoľte odosielanie z Gmailu v Nastaveniach.');
+  const workspace=checked(await db.from('servis_sync').select('payload').eq('user_id',c.user_id).maybeSingle());
+  const device=workspace?.payload.devices?.find((d:RecordData)=>d.id===body.deviceId),customer=workspace?.payload.customers?.find((x:RecordData)=>x.id===device?.customerId);
+  if(!device||!customer||device.nextService!==body.due)throw Error('Zariadenie ešte nie je zosynchronizované. Skúste o chvíľu.');
+  if(customer.noReminders)throw Error('Zákazník si pripomienky neželá.');
+  const email=safeEmail(customer.email?.trim());if(email!==body.to)throw Error('E-mail zákazníka sa medzitým zmenil. Obnovte zoznam.');
+  if(typeof body.subject!=='string'||!body.subject||body.subject.length>300||typeof body.text!=='string'||!body.text||body.text.length>4000)throw Error('Neplatný text výzvy.');
+  const key={user_id:c.user_id,job_id:device.id,kind:'service_due',occurrence:await digest(device.id+'|'+device.nextService)};
+  const claim=await db.from(MESSAGES).insert(key);
+  if(claim.error?.code==='23505'){
+   const old=checked(await db.from(MESSAGES).select('state').match(key).maybeSingle());
+   if(old?.state==='sent')return;
+   throw Error('Predošlé odoslanie sa nepotvrdilo. Pozrite Odoslané v Gmaile a zavolajte zákazníkovi.');
+  }
+  checked(claim);
+  try{await api('gmail/v1/users/me/messages/send','POST',{raw:mailRaw(email,body.subject,body.text)});}
+  catch(e){checked(await db.from(MESSAGES).update({state:'uncertain',error:errorText(e),updated_at:now()}).match(key));throw Error('Odoslanie vyžaduje kontrolu: '+errorText(e));}
+  checked(await db.from(MESSAGES).update({state:'sent',updated_at:now()}).match(key));
+ }
  async function syncOne(c:RecordData,job:RecordData,customer:RecordData|undefined,link:RecordData|null,api:any,force=false){
   if(link&&link.calendar_id!==c.calendar_id)return;
   if(job.googleEvent?.calendarId&&job.googleEvent.calendarId!==c.calendar_id)return;
@@ -121,7 +142,7 @@ export function createHandler(db:any,http:typeof fetch=fetch){
   if(!c)return {configured:false,connected:false,enabled:false,calendarId:'',calendars:[],links:[],messages:[]};
   const links=checked(await db.from(LINKS).select('job_id,calendar_id,event_id,event_snapshot,last_error,notice,synced_at').eq('user_id',c.user_id));
   const messages=checked(await db.from(MESSAGES).select('job_id,kind,state,error,created_at').eq('user_id',c.user_id).order('created_at',{ascending:false}).limit(100));
-  return {configured:!!c.client_secret_id,clientId:c.client_id,connected:!!c.refresh_secret_id,enabled:c.enabled,mailEnabled:c.mail_enabled,calendarId:c.calendar_id,calendarName:c.calendar_name,account:c.account,lastSyncedAt:c.last_synced_at,error:c.last_error,links:links.map((l:RecordData)=>({...l,event_snapshot:safeEvent(l.event_snapshot)})),messages};
+  return {configured:!!c.client_secret_id,clientId:c.client_id,connected:!!c.refresh_secret_id,enabled:c.enabled,mailEnabled:c.mail_enabled,serviceMail:!!(c.mail_enabled&&c.refresh_secret_id),calendarId:c.calendar_id,calendarName:c.calendar_name,account:c.account,lastSyncedAt:c.last_synced_at,error:c.last_error,links:links.map((l:RecordData)=>({...l,event_snapshot:safeEvent(l.event_snapshot)})),messages};
  }
  return async(req:Request):Promise<Response>=>{
   const origin=req.headers.get('Origin');const cors=origin===APP_ORIGIN||/^http:\/\/(localhost|127\.0\.0\.1|terminal\.local)(:\d+)?$/.test(origin||'')?origin:'';
@@ -187,6 +208,7 @@ export function createHandler(db:any,http:typeof fetch=fetch){
      const links=checked(await db.from(LINKS).select('calendar_id').eq('user_id',user.id).limit(1));if(links.length&&links[0].calendar_id!==calendar.id)throw Error('Zákazky sú spojené s pôvodným kalendárom. Jeho zmena vyžaduje presun existujúcich väzieb.');
      await update(c,{calendar_id:calendar.id,calendar_name:calendar.summary,enabled:true,activated_at:c.activated_at||now(),last_error:''});return response(await status(c));
     }
+    if(body.action==='service_mail'){await serviceMail(c,body,api);return response(await status(c));}
     if(!c.calendar_id)throw Error('Vyberte hlavný kalendár v Nastaveniach.');
     if(body.action==='link'){
      const workspace=checked(await db.from('servis_sync').select('payload').eq('user_id',user.id).single());const job=workspace.payload.jobs.find((j:RecordData)=>j.id===body.jobId);if(!job)throw Error('Najskôr uložte zákazku do cloudu.');
