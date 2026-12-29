@@ -45,3 +45,13 @@ test('customer mail is opt-in; invitation and 3-day email do not repeat on retri
  const f=fixture();f.j.start=future(2);await f.call({action:'sync'});assert.equal(f.tables.servis_google_messages.length,0);f.j.customerNotifications=true;await f.call({action:'sync'});assert.equal(f.tables.servis_google_messages.length,2);assert.ok(f.tables.servis_google_messages.every(x=>x.state==='sent'));await f.call({action:'sync'});assert.equal(f.calls.filter(c=>c.url.includes('/gmail/')).length,1);const e=[...f.remote.values()][0];assert.equal(e.attendees[0].email,'customer@example.test');assert.equal(e.attendees[0].responseStatus,'needsAction');
 });
 test('unlinked old jobs do not cause a mass import; another user job cannot be linked',async()=>{const f=fixture();f.j.updatedAt='2019-01-01T00:00:00Z';await f.call({action:'sync'});assert.equal(f.remote.size,0);assert.equal((await f.call({action:'link',jobId:'someone-elses-job',eventId:'event1'})).status,400);});
+test('service reminder goes once per device date, only to the saved address of a willing customer',async()=>{
+ const f=fixture(),p=f.tables.servis_sync[0].payload,due='2027-01-20';p.devices=[{id:'device1',customerId:'customer1',nextService:due}];
+ const send=(x={})=>f.call({action:'service_mail',deviceId:'device1',due,to:p.customers[0].email,subject:'Ročný servis',text:'Dobrý deň',...x}),mails=()=>f.calls.filter(c=>c.url.includes('/gmail/')).length;
+ assert.equal((await f.call({action:'status'})).body.serviceMail,true);
+ assert.equal((await send({to:'other@example.test'})).status,400);assert.equal((await send({due:'2027-02-01'})).status,400);assert.equal((await send({text:''})).status,400);
+ p.customers[0].noReminders=true;assert.equal((await send()).status,400);delete p.customers[0].noReminders;assert.equal(mails(),0);
+ assert.equal((await send()).status,200);assert.equal((await send()).status,200);assert.equal(mails(),1);
+ f.tables.servis_google_messages[0].state='uncertain';assert.equal((await send()).status,400);assert.equal(mails(),1);
+ f.tables.servis_google_connections[0].mail_enabled=false;assert.equal((await f.call({action:'status'})).body.serviceMail,false);assert.equal((await send()).status,400);
+});

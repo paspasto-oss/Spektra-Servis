@@ -22,7 +22,7 @@ create table if not exists public.servis_google_links (
 );
 create table if not exists public.servis_google_messages (
  user_id uuid not null references auth.users(id) on delete cascade, job_id text not null,
- kind text not null check(kind in ('invitation','three_days')), occurrence text not null,
+ kind text not null check(kind in ('invitation','three_days','service_due')), occurrence text not null,
  state text not null default 'sending', error text not null default '',
  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
  primary key(user_id,job_id,kind,occurrence)

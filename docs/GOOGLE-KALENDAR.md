@@ -46,3 +46,9 @@ Odosielanie je pre každú zákazku samostatne vypnuté, kým používateľ neza
 ## Overenie pred aktiváciou
 
 Automatické testy overujú párovanie bez duplikátov, zmenu času oboma smermi, zrušenie bez straty dokumentov, odmietnutie cudzích účtov/pôvodov, mesačné hranice, odosielanie iba po zapnutí a opakovanie požiadaviek bez opakovaných správ. Skutočný prenos možno overiť až po povolení Google účtu: založiť skúšobnú zákazku bez zákazníckych správ, presunúť ju v Google, overiť návrat času a potom ju zrušiť.
+
+## Servisné výzvy
+
+- Adresár → Servisné výzvy ukáže zariadenia so servisom do 30 dní a po termíne, ktoré nemajú naplánovaný výjazd.
+- Bez servera sa e-mail otvorí predvyplnený v poštovej aplikácii a technik ho označí ako odoslaný.
+- Odosielanie z Gmailu: spustiť `docs/service-mail.sql`, potom nasadiť funkciu `google-calendar`. Aplikácia ho ponúkne sama, keď má účet povolený Gmail. Každú výzvu potvrdzuje technik; rovnaký termín zariadenia sa nepošle dvakrát.

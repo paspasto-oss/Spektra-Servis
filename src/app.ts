@@ -12,7 +12,7 @@ import { APPS, openIntegration, mapStocks, mergeStockCatalog, totals, type CostL
 import { mergeContacts, money, costSummary, costRows, readCostRows } from './modules/commerce.js';
 import {googleSyncState,googleAction,loadGoogleState,beginGoogleConnect,finishGoogleConnect,loadGoogleEvents,googleUrl,googleLink,eventRange,resetGoogleSync} from './lib/google-sync.js';
 import { setManualRefresh, uploadManual, deleteManual, manualFilter } from './modules/manuals.js';
-import { applyJobLinks, APP_VERSION, emptyData, stamp, validateData, nextNumber, normalize, sameCustomer, type Data, type Job, type Customer, type Device, type Tip, type SppReport } from './domain.js';
+import { applyJobLinks, APP_VERSION, emptyData, stamp, validateData, nextNumber, normalize, sameCustomer, deviceName, type Data, type Job, type Customer, type Device, type Tip, type SppReport } from './domain.js';
 import { today, addDays, dateLabel, localDate, toUtc, googleCalendarUrl, makeIcs, conflicts } from './lib/calendar.js';
 import { load, save, type Workspace } from './lib/store.js';
 import { download, exportBackup, importBackup } from './lib/backup.js';
@@ -27,6 +27,7 @@ import { embeddedApp, sppRevisionPage, testsPage } from './modules/apps.js';
 import { companyByIco } from './lib/company-register.js';
 import { editorContent, deviceOptions, whenLabel, type Editor, type EditorType } from './modules/editors.js';
 import { demoData } from './demo.js';
+import { dueReminders, mailtoLink, nextServiceAfter, reminderMail } from './lib/service-reminders.js';
 import { applyTheme, setThemeChoice, watchSystemTheme, type ThemeChoice } from './lib/theme.js';
 
 const routes: [string, string, string][] = [['home', 'Prehľad', 'home'], ['jobs', 'Zákazky', 'jobs'], ['calendar', 'Kalendár', 'calendar'], ['customers', 'Adresár', 'customers'], ['quotes','Cenové ponuky','euro'], ['revisions','Revízie','shield'], ['rs2','RS2 revízie','shield'], ['spp','SPP revízie','file'], ['tests','Tlakové skúšky','file'], ['doklad','Príjmový doklad','file'], ['knowledge', 'Knižnica znalostí', 'knowledge'], ['commerce','Zásoby','archive'],['files','Súbory / OneDrive','upload']];
@@ -113,6 +114,7 @@ async function saveEditor(form: HTMLFormElement): Promise<void> {
   if (editor.type === 'customer') {
     const old = data.customers.find(x => x.id === editor!.id);
     const row: Customer = { ...(old || common), updatedAt: now, name: s('name'), company: s('company'), ico:s('ico'), dic:s('dic'), icDph:s('icDph'), phone: s('phone'), email: s('email'), address: s('address'), notes: s('notes'), archived: old?.archived || false };
+    if(f.has('noReminders'))row.noReminders=true;else if(old?.noReminders)row.noReminders=false;
     const duplicate=!old&&next.customers.find(x=>sameCustomer(x,row));
     next.customers = old ? next.customers.map(x => x.id === old.id ? row : x) : duplicate ? next.customers.map(x=>x.id===duplicate.id?{...x,...row,id:x.id,createdAt:x.createdAt}:x) : [...next.customers, row];
   }
@@ -139,6 +141,7 @@ async function saveEditor(form: HTMLFormElement): Promise<void> {
     if(editor.googleEventId)row.googleEvent={calendarId:googleSyncState().calendarId,eventId:editor.googleEventId};
     const overlap = conflicts(row, data.jobs); if (overlap.length && !confirm('Termín sa prekrýva so zákazkou ' + overlap.map(j => j.number).join(', ') + '. Uložiť aj napriek prekryvu?')) return;
     next.jobs = old ? next.jobs.map(x => x.id === old.id ? row : x) : [...next.jobs, row];
+    if(row.status==='done'&&old?.status!=='done'&&f.has('annualService'))next.devices=next.devices.map(d=>d.id===row.deviceId?{...d,nextService:nextServiceAfter(d,row),updatedAt:now}:d);
   }
   if (editor.type === 'tip') {
     const old = data.tips.find(x => x.id === editor!.id);
@@ -300,6 +303,17 @@ async function act(action: string, el: HTMLElement): Promise<void> {
   if (action === 'customer-history') { state.selectedCustomer = id; nav('jobs'); }
   if (action === 'clear-customer') { state.selectedCustomer = ''; render(); }
   if (action === 'device-for-customer') return openEditor('device', '', { customerId: id });
+  if (action === 'service-reminders') { nav('customers'); state.customerTab = 'reminders'; render(); }
+  if (action === 'service-plan') { const d = data.devices.find(d => d.id === id); if (d) openEditor('job', '', { customerId: d.customerId, deviceId: id, day: today(), kind: 'servis', title: 'Ročný servis — ' + deviceName(d) }); }
+  if (action === 'service-mail' || action === 'service-mail-done') {
+    const r = dueReminders(data).find(r => r.device.id === id); if (!r || r.state !== 'ready') throw Error('Výzva už nie je na odoslanie. Zoznam sa obnovil.');
+    const mail = reminderMail(r), due = r.device.nextService, to = r.customer.email.trim(), gmail = state.workspace === 'real' && googleSyncState().serviceMail;
+    if (action === 'service-mail' && !gmail) { location.href = mailtoLink(to, mail); message('Po odoslaní ťuknite na „Už som odoslal“.'); return; }
+    if (action === 'service-mail') { if (!confirm('Odoslať výzvu na servis na ' + to + '?')) return; await googleAction('service_mail', { deviceId: id, due, to, ...mail }); }
+    const next = structuredClone(data);
+    next.devices = next.devices.map(d => d.id === id ? { ...d, updatedAt: new Date().toISOString(), serviceNotice: { due, sentAt: new Date().toISOString(), to, via: gmail ? 'gmail' : 'mail' } } : d);
+    await commit(validateData(next), data.revision); message(gmail ? 'Výzva odoslaná na ' + to + '.' : 'Zapísané ako odoslané.');
+  }
   if (action === 'job-for-device') { const d = data.devices.find(d => d.id === id); if (d) openEditor('job', '', { customerId: d.customerId, deviceId: id, day: today() }); }
   if (action === 'tip-from-job') return openEditor('tip', '', { sourceJobId: id });
   if (action === 'archive-customer' || action === 'archive-device') {

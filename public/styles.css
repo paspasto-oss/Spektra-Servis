@@ -364,3 +364,9 @@ html.calendar-full .calendar-exit-full{display:inline-flex!important}
 .job-document-state.ok{background:#dff3e6;color:#176b35}
 .job-document-state.bad{background:#fde3e3;color:#a31515}
 .job-document-detail{margin-left:auto;color:#5b6675;font-size:12px}
+
+/* Servisné výzvy. */
+.service-reminder .card-actions{flex-wrap:wrap}
+.service-mail-text{white-space:pre-line;font-size:14px;line-height:1.5}
+.service-reminder summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.service-banner{padding:8px 16px}
