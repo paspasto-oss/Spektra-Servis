@@ -3,6 +3,7 @@ import { dateLabel, timeLabel, endTime, conflicts } from './lib/calendar.js';
 export interface ViewState { route: string; query: string; filter: string; customerTab: string; selectedCustomer: string; date: string; month: string; calendarMode: string; knowledgeTab: string; workspace: 'real' | 'demo' }
 export const e = (v: unknown): string => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const paths: Record<string, string> = {
+ boiler: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3V1M15 3V1M8 7h8M8 17h8"/><path d="M12 10c1 2 3 2 3 4a3 3 0 0 1-6 0c0-1 1-2 1-2s0 2 1 2 1-2 1-4Z"/>',
  home: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
  jobs: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M9 5V3h6v2M8 10h8M8 14h8M8 18h5"/>',
  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18M8 15h2M14 15h2"/>',

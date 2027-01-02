@@ -108,3 +108,9 @@ Pozrite `docs/ROADMAP.md`. Oficiálne podklady kontrolované pri príprave 16. 1
 - https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/508/
 
 Tieto zdroje nie sú súčasťou zdrojového kódu aplikácie. Cenníky a pravidlá služieb sa môžu zmeniť; pred zapnutím ďalšej služby sa znovu overia.
+
+## Monitoring kotlov
+
+V Spektra Servis je dostupná sekcia **Monitoring kotlov** v ponuke **Viac** aj v rýchlom prístupe na úvode. Priamy vstup: https://spektra-servis.vercel.app/#monitoring.
+
+Tlačidlo otvorí https://spektra-kotly-monitoring.vercel.app/ v novej karte s vlastným prihlásením vlastníka. API kľúče, merania a zákaznícke profily zostávajú v monitoringu. Servis neprenáša prihlasovacie údaje ani zákaznícke dáta cez URL alebo postMessage.

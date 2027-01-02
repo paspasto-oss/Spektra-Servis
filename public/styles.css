@@ -370,3 +370,16 @@ html.calendar-full .calendar-exit-full{display:inline-flex!important}
 .service-mail-text{white-space:pre-line;font-size:14px;line-height:1.5}
 .service-reminder summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .service-banner{padding:8px 16px}
+
+/* Monitoring opens its authenticated dashboard in a separate tab. */
+.monitoring-launch{display:flex;align-items:flex-start;gap:24px;padding:28px;max-width:880px}
+.monitoring-symbol{display:flex;flex:0 0 88px;align-items:center;justify-content:center;width:88px;height:88px;border-radius:20px;background:var(--red-soft);color:var(--red)}
+.monitoring-symbol .icon{width:60px;height:60px}
+.monitoring-launch h2{margin:0 0 10px;font-size:22px}
+.monitoring-launch p{line-height:1.6;margin:0 0 20px}
+.monitoring-launch .btn{min-height:44px}
+.monitoring-launch #monitoring-open-note{font-size:14px;margin:16px 0 0}
+@media(max-width:600px){.monitoring-launch{flex-direction:column;padding:22px;gap:20px}.monitoring-launch .btn{width:100%;justify-content:center}}
+
+.streamlined-shell .home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.streamlined-shell .home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
